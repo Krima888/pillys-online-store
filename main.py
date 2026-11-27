@@ -1,672 +1,320 @@
 
+from flask import Flask, render_template, request, redirect, url_for, session, send_file
+import sqlite3
+import datetime
 import os
-import json
-from urllib.parse import quote
-from datetime import datetime
+import hmac
+from functools import wraps
 
-from flask import (
-    Flask, request, redirect, url_for, session,
-    render_template, render_template_string, flash
-)
-from flask_sqlalchemy import SQLAlchemy
-from werkzeug.utils import secure_filename
-from werkzeug.security import check_password_hash
-import cloudinary
-import cloudinary.uploader
+app = Flask(__name__, template_folder='.')
 
+# ===== SECURITY SETTINGS =====
+ADMIN_PASSWORD = "Khalifaephra@2050"
+app.secret_key = "f3a9c1e7b24d58a0961c7e3d2b8f4a15e0d97c6b3a21f84d5c70e9b1a6d38f42"
 
-# =====================================================
-# 1. APPLICATION CONFIGURATION
-# =====================================================
-
-app = Flask(__name__)
-
-app.secret_key = os.environ.get("SECRET_KEY", "temporary-key-change-before-launch")
-
-database_url = os.environ.get("DATABASE_URL", "sqlite:///pillys_store.db")
-
-if database_url.startswith("postgres://"):
-    database_url = database_url.replace("postgres://", "postgresql://", 1)
-
-app.config["SQLALCHEMY_DATABASE_URI"] = database_url
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
-
-db = SQLAlchemy(app)
-
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
-WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "")
-
-cloudinary.config(
-    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
-    api_key=os.environ.get("CLOUDINARY_API_KEY"),
-    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
-    secure=True
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE='Lax',
+    PERMANENT_SESSION_LIFETIME=datetime.timedelta(hours=8),
 )
 
+# ===== DATABASE SETUP =====
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'bookings.db')
 
-# =====================================================
-# 2. DATABASE TABLES
-# =====================================================
-
-class Product(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(150), nullable=False)
-    description = db.Column(db.Text, default="")
-    price = db.Column(db.Float, nullable=False)
-    category = db.Column(db.String(50), nullable=False)
-    sizes = db.Column(db.String(250), default="")
-    colours = db.Column(db.String(250), default="")
-    image_url = db.Column(db.String(500), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+STATUSES = ["Pending", "Confirmed", "Done", "Cancelled"]
+NAIROBI = datetime.timezone(datetime.timedelta(hours=3))
 
 
-class CustomerOrder(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    customer_name = db.Column(db.String(150), nullable=False)
-    phone = db.Column(db.String(30), nullable=False)
-    address = db.Column(db.Text, nullable=False)
-    items = db.Column(db.Text, nullable=False)
-    total = db.Column(db.Float, nullable=False)
-    status = db.Column(db.String(40), default="New")
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+def get_db():
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
-with app.app_context():
-    db.create_all()
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''CREATE TABLE IF NOT EXISTS bookings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+        email TEXT,
+        phone TEXT,
+        style TEXT,
+        size TEXT,
+        date TEXT,
+        time TEXT,
+        idea TEXT,
+        service_type TEXT,
+        deposit TEXT,
+        booking_date TEXT
+    )''')
+
+    # Add the status column to older databases (existing bookings become "Pending")
+    cols = [row[1] for row in c.execute('PRAGMA table_info(bookings)')]
+    if 'status' not in cols:
+        c.execute("ALTER TABLE bookings ADD COLUMN status TEXT DEFAULT 'Pending'")
+        c.execute("UPDATE bookings SET status = 'Pending' WHERE status IS NULL")
+
+    conn.commit()
+    conn.close()
 
 
-# =====================================================
-# 3. SHARED WEBSITE DESIGN FOR STORE PAGES
-# =====================================================
+init_db()
 
-BASE = """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ title }} | PILLY'S ONLINE STORE</title>
+# ===== EPHRA'S DETAILS =====
+SHOP_NAME = "EPHRA INKS"
+ARTIST_NAME = "Ephra Khalifa"
+EXPERIENCE = "1Year+ Experience"
+LOCATION = "Housecall Services Available"
+PHONE = "+254 716 388 258"
+EMAIL = "ephreamephra@gmail.com"
+INSTAGRAM = "@p0theadephraa"
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
-header{background:#080808;padding:20px 6%;display:flex;
-justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;
-border-bottom:2px solid #ff5a1f}
-.logo{font-size:23px;font-weight:900;color:#ff5a1f}
-nav{display:flex;gap:16px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:13px;font-weight:bold}
-nav a:hover{color:#ff5a1f}
-main{padding:30px 6%;min-height:70vh}
-h1,h2,h3{margin-top:0}
-button,.btn{background:#ff5a1f;color:white;border:0;padding:12px 18px;
-border-radius:7px;font-weight:bold;cursor:pointer;text-decoration:none;
-display:inline-block}
-button:hover,.btn:hover{background:#d9430e}
-input,textarea,select{width:100%;padding:12px;margin:7px 0 16px;
-border:1px solid #444;border-radius:7px;background:#202027;color:white}
-label{font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
-.product{background:#1c1c23;border-radius:12px;overflow:hidden}
-.product img{width:100%;height:220px;object-fit:cover;background:#292929}
-.product-info{padding:16px}
-.price{color:#ff6b32;font-size:21px;font-weight:bold}
-.muted{color:#bbb}
-.panel{background:#1c1c23;padding:22px;border-radius:12px;margin-bottom:20px}
-.notice{padding:12px;background:#29202a;border-radius:8px;margin-bottom:15px}
-footer{text-align:center;padding:25px;background:#080808;color:#aaa}
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-table{width:100%;border-collapse:collapse;background:#1c1c23}
-th,td{padding:12px;text-align:left;border-bottom:1px solid #444}
-@media(max-width:600px){header{padding:18px 4%}nav{gap:10px}}
-</style>
-</head>
+# Tattoo styles
+tattoo_styles = [
+    {"name": "🔥 Tribal", "description": "Bold black lines, cultural patterns", "pinterest": "https://www.pinterest.com/search/pins/?q=tribal%20tattoo"},
+    {"name": "✍️ Script/Lettering", "description": "Names, quotes, calligraphy", "pinterest": "https://www.pinterest.com/search/pins/?q=script%20tattoo"},
+    {"name": "🌸 Minimalist", "description": "Simple, clean line work", "pinterest": "https://www.pinterest.com/search/pins/?q=minimalist%20tattoo"},
+    {"name": "🎨 Custom Design", "description": "Unique artwork tailored to you", "pinterest": "https://www.pinterest.com/search/pins/?q=custom%20tattoo%20design"},
+    {"name": "💀 Blackwork", "description": "Bold black ink designs", "pinterest": "https://www.pinterest.com/search/pins/?q=blackwork%20tattoo"},
+    {"name": "🌀 Geometric", "description": "Shapes, patterns, symmetry", "pinterest": "https://www.pinterest.com/search/pins/?q=geometric%20tattoo"},
+    {"name": "📖 Realistic", "description": "Photo-realistic portraits", "pinterest": "https://www.pinterest.com/search/pins/?q=realistic%20tattoo"},
+    {"name": "🎨 Watercolor", "description": "Soft colors, painted look", "pinterest": "https://www.pinterest.com/search/pins/?q=watercolor%20tattoo"}
+]
 
-<body>
-<header>
-<div class="logo">PILLY'S ONLINE STORE</div>
-<nav>
-<a href="{{ url_for('home') }}">HOME</a>
-<a href="{{ url_for('shop') }}">SHOP ALL</a>
-<a href="{{ url_for('shop', category='Ladies') }}">LADIES</a>
-<a href="{{ url_for('shop', category='Men') }}">MEN</a>
-<a href="{{ url_for('cart') }}">CART ({{ cart_count }})</a>
-</nav>
-</header>
-
-<main>
-{% with messages = get_flashed_messages() %}
-{% for message in messages %}
-<div class="notice">{{ message }}</div>
-{% endfor %}
-{% endwith %}
-
-{{ content|safe }}
-</main>
-
-<footer>
-PILLY'S ONLINE STORE · Step out in style.
-</footer>
-</body>
-</html>
-"""
+available_times = ["9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM"]
 
 
-def page(title, template, **context):
-    content = render_template_string(template, **context)
-    cart_count = sum(session.get("cart", {}).values())
-
-    return render_template_string(
-        BASE,
-        title=title,
-        content=content,
-        cart_count=cart_count
-    )
+def today_nairobi():
+    return datetime.datetime.now(NAIROBI).date()
 
 
-def is_admin():
-    return session.get("is_admin") is True
+def site_context():
+    return dict(shop_name=SHOP_NAME, artist_name=ARTIST_NAME,
+                experience=EXPERIENCE, location=LOCATION,
+                phone=PHONE, email=EMAIL, instagram_handle=INSTAGRAM)
 
 
-def admin_required():
-    if not is_admin():
-        flash("Please log in as administrator.")
-        return False
-    return True
+def render_book(**extra):
+    return render_template('book.html',
+                           styles=tattoo_styles, times=available_times,
+                           min_date=today_nairobi().isoformat(),
+                           **site_context(), **extra)
 
 
-def cart_products():
-    cart = session.get("cart", {})
-    products = []
-    total = 0
-
-    for product_id, quantity in cart.items():
-        product = db.session.get(Product, int(product_id))
-
-        if product:
-            subtotal = product.price * quantity
-            products.append((product, quantity, subtotal))
-            total += subtotal
-
-    return products, total
+def whatsapp_number(phone):
+    """Turn 0712 345 678 / +254712345678 / 712345678 into 254712345678 for wa.me links."""
+    digits = ''.join(ch for ch in (phone or '') if ch.isdigit())
+    if digits.startswith('254'):
+        return digits
+    if digits.startswith('0'):
+        return '254' + digits[1:]
+    if len(digits) == 9:
+        return '254' + digits
+    return digits
 
 
-# =====================================================
-# 4. HOMEPAGE
-# =====================================================
+# ===== ADMIN LOGIN PROTECTION =====
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get('admin'):
+            return redirect(url_for('admin'))
+        return view(*args, **kwargs)
+    return wrapped
 
-@app.route("/")
+
+# ===== PUBLIC PAGES =====
+@app.route('/')
 def home():
-    return render_template("index.html")
+    return render_template('home.html',
+                           styles=tattoo_styles,
+                           min_date=today_nairobi().isoformat(),
+                           times=available_times,
+                           **site_context())
 
 
-# =====================================================
-# 5. SHOP AND PRODUCT PAGES
-# =====================================================
-
-@app.route("/shop")
-def shop():
-    category = request.args.get("category", "")
-    search = request.args.get("search", "").strip()
-
-    query = Product.query
-
-    if category in ["Ladies", "Men"]:
-        query = query.filter_by(category=category)
-
-    if search:
-        query = query.filter(Product.name.ilike(f"%{search}%"))
-
-    products = query.order_by(Product.created_at.desc()).all()
-
-    return page("Shop", """
-    <h1>SHOP FOOTWEAR</h1>
-
-    <form method="get" class="panel">
-        <label>Search products</label>
-        <input name="search" value="{{ search }}" placeholder="Search shoes...">
-
-        <label>Category</label>
-        <select name="category">
-            <option value="">All footwear</option>
-            <option value="Ladies" {% if category == 'Ladies' %}selected{% endif %}>Ladies</option>
-            <option value="Men" {% if category == 'Men' %}selected{% endif %}>Men</option>
-        </select>
-
-        <button type="submit">SEARCH</button>
-    </form>
-
-    {% if products %}
-    <div class="grid">
-        {% for p in products %}
-        <div class="product">
-            <img src="{{ p.image_url }}" alt="{{ p.name }}">
-            <div class="product-info">
-                <h3>{{ p.name }}</h3>
-                <p class="muted">{{ p.category }}</p>
-                <p class="price">KSh {{ "%.2f"|format(p.price) }}</p>
-                <a class="btn" href="{{ url_for('product_detail', product_id=p.id) }}">VIEW PRODUCT</a>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <p>No products found. Please check again later.</p>
-    {% endif %}
-    """, products=products, category=category, search=search)
+@app.route('/gallery')
+def gallery():
+    return render_template('gallery.html', styles=tattoo_styles, **site_context())
 
 
-@app.route("/product/<int:product_id>")
-def product_detail(product_id):
-    product = db.get_or_404(Product, product_id)
+@app.route('/book', methods=['GET', 'POST'])
+def book():
+    if request.method == 'POST':
+        name = (request.form.get('name') or '').strip()
+        phone = (request.form.get('phone') or '').strip()
+        style = request.form.get('style')
+        date = request.form.get('date')
+        time = request.form.get('time')
+        service_type = request.form.get('service_type')
+        deposit = request.form.get('deposit')
+        special_message = (request.form.get('special_message') or '').strip()
 
-    return page(product.name, """
-    <div class="grid">
-        <div>
-            <img src="{{ p.image_url }}" style="width:100%;border-radius:12px" alt="{{ p.name }}">
-        </div>
+        # Keep the old database columns for compatibility with existing bookings.
+        email = ''
+        size = ''
+        idea = special_message
 
-        <div class="panel">
-            <h1>{{ p.name }}</h1>
-            <p class="price">KSh {{ "%.2f"|format(p.price) }}</p>
-            <p>{{ p.description }}</p>
-            <p><b>Category:</b> {{ p.category }}</p>
-            <p><b>Sizes:</b> {{ p.sizes }}</p>
-            <p><b>Colours:</b> {{ p.colours }}</p>
+        if not all([name, phone, style, date, time, service_type, deposit]):
+            return render_book(error="Please fill all fields!")
 
-            <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}">
-                <label>Quantity</label>
-                <input type="number" name="quantity" value="1" min="1" max="20">
-                <button type="submit">ADD TO CART</button>
-            </form>
-        </div>
-    </div>
-    """, p=product)
+        try:
+            chosen_date = datetime.date.fromisoformat(date)
+        except ValueError:
+            return render_book(error="Please choose a valid date.")
 
+        if chosen_date < today_nairobi():
+            return render_book(error="That date has already passed. Please pick another date.")
 
-# =====================================================
-# 6. SHOPPING CART
-# =====================================================
+        if time not in available_times:
+            return render_book(error="Please choose a valid time.")
 
-@app.route("/add-to-cart/<int:product_id>", methods=["POST"])
-def add_to_cart(product_id):
-    product = db.get_or_404(Product, product_id)
+        conn = None
+        try:
+            conn = sqlite3.connect(DB_PATH, timeout=10)
+            conn.isolation_level = None
+            c = conn.cursor()
+            c.execute('BEGIN IMMEDIATE')
 
-    quantity = request.form.get("quantity", 1, type=int)
-    quantity = max(1, min(20, quantity))
-
-    cart = session.get("cart", {})
-    key = str(product.id)
-
-    cart[key] = min(20, cart.get(key, 0) + quantity)
-    session["cart"] = cart
-
-    flash(f"{product.name} added to your cart.")
-
-    return redirect(url_for("cart"))
-
-
-@app.route("/cart")
-def cart():
-    items, total = cart_products()
-
-    return page("Your Cart", """
-    <h1>YOUR SHOPPING CART</h1>
-
-    {% if items %}
-        {% for p, quantity, subtotal in items %}
-        <div class="panel">
-            <h3>{{ p.name }}</h3>
-            <p>Quantity: {{ quantity }}</p>
-            <p class="price">KSh {{ "%.2f"|format(subtotal) }}</p>
-
-            <form method="post" action="{{ url_for('remove_from_cart', product_id=p.id) }}">
-                <button type="submit">REMOVE</button>
-            </form>
-        </div>
-        {% endfor %}
-
-        <h2>Total: KSh {{ "%.2f"|format(total) }}</h2>
-        <a class="btn" href="{{ url_for('checkout') }}">PROCEED TO CHECKOUT</a>
-    {% else %}
-        <p>Your cart is empty.</p>
-        <a class="btn" href="{{ url_for('shop') }}">CONTINUE SHOPPING</a>
-    {% endif %}
-    """, items=items, total=total)
-
-
-@app.route("/remove-from-cart/<int:product_id>", methods=["POST"])
-def remove_from_cart(product_id):
-    cart = session.get("cart", {})
-    cart.pop(str(product_id), None)
-    session["cart"] = cart
-
-    return redirect(url_for("cart"))
-
-
-# =====================================================
-# 7. CUSTOMER CHECKOUT AND WHATSAPP
-# =====================================================
-
-@app.route("/checkout", methods=["GET", "POST"])
-def checkout():
-    items, total = cart_products()
-
-    if not items:
-        flash("Your cart is empty.")
-        return redirect(url_for("shop"))
-
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        phone = request.form.get("phone", "").strip()
-        address = request.form.get("address", "").strip()
-
-        if not name or not phone or not address:
-            flash("Please complete all checkout fields.")
-        else:
-            order_items = [
-                {
-                    "name": p.name,
-                    "quantity": q,
-                    "subtotal": subtotal
-                }
-                for p, q, subtotal in items
-            ]
-
-            order = CustomerOrder(
-                customer_name=name,
-                phone=phone,
-                address=address,
-                items=json.dumps(order_items),
-                total=total
+            c.execute(
+                "SELECT 1 FROM bookings WHERE date = ? AND time = ? "
+                "AND COALESCE(status, 'Pending') != 'Cancelled'",
+                (date, time)
             )
 
-            db.session.add(order)
-            db.session.commit()
-
-            session["cart"] = {}
-
-            message = (
-                f"Hello! I placed order #{order.id} at PILLY'S ONLINE STORE. "
-                f"Name: {name}. Phone: {phone}. "
-                f"Total: KSh {total:.2f}. Address: {address}. "
-                f"Items: " +
-                ", ".join(
-                    f"{item['name']} x{item['quantity']}"
-                    for item in order_items
+            if c.fetchone():
+                c.execute('ROLLBACK')
+                return render_book(
+                    error=f"Sorry, {time} on {date} is already taken. Please choose another time or date."
                 )
+
+            c.execute('''INSERT INTO bookings
+                         (name, email, phone, style, size, date, time, idea, booking_date, service_type, deposit, status)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending')''',
+                      (name, email, phone, style, size, date, time, idea,
+                       datetime.datetime.now(NAIROBI).isoformat(), service_type, deposit))
+
+            c.execute('COMMIT')
+
+            return render_book(
+                success=f"Thank you {name}! Your booking request has been received. "
+                        f"Ephra will contact you via {phone} within 24 hours!"
             )
 
-            if WHATSAPP_NUMBER:
-                whatsapp_url = (
-                    "https://wa.me/" +
-                    WHATSAPP_NUMBER +
-                    "?text=" +
-                    quote(message)
-                )
-                return redirect(whatsapp_url)
+        except Exception:
+            return render_book(error="Booking failed. Please try again.")
 
-            flash("Your order has been received.")
-            return redirect(url_for("home"))
+        finally:
+            if conn:
+                conn.close()
 
-    return page("Checkout", """
-    <h1>CHECKOUT</h1>
-
-    <div class="panel">
-        <h3>Order total: KSh {{ "%.2f"|format(total) }}</h3>
-
-        {% for p, q, subtotal in items %}
-        <p>{{ p.name }} × {{ q }} — KSh {{ "%.2f"|format(subtotal) }}</p>
-        {% endfor %}
-    </div>
-
-    <form method="post" class="panel">
-        <label>Your full name</label>
-        <input name="name" required>
-
-        <label>Phone number</label>
-        <input name="phone" required>
-
-        <label>Delivery address</label>
-        <textarea name="address" required></textarea>
-
-        <button type="submit">PLACE ORDER</button>
-    </form>
-    """, items=items, total=total)
+    return render_book()
 
 
-# =====================================================
-# 8. ADMINISTRATOR LOGIN
-# =====================================================
+# ===== ADMIN =====
+def build_dashboard(args):
+    q = (args.get('q') or '').strip()
+    flt = args.get('filter') or 'All'
 
-@app.route("/admin", methods=["GET", "POST"])
-def admin_login():
-    if is_admin():
-        return redirect(url_for("admin_dashboard"))
+    conn = get_db()
+    try:
+        rows = [dict(r) for r in conn.execute('SELECT * FROM bookings ORDER BY id DESC')]
+    except Exception:
+        rows = []
+    conn.close()
 
-    if request.method == "POST":
-        username = request.form.get("username", "")
-        password = request.form.get("password", "")
+    today = today_nairobi().isoformat()
+    for r in rows:
+        r['status'] = r.get('status') or 'Pending'
+        r['wa'] = whatsapp_number(r.get('phone'))
 
-        if (
-            ADMIN_PASSWORD_HASH
-            and username == ADMIN_USERNAME
-            and check_password_hash(ADMIN_PASSWORD_HASH, password)
-        ):
+    stats = {
+        'total': len(rows),
+        'pending': sum(1 for r in rows if r['status'] == 'Pending'),
+        'today': sum(1 for r in rows if r['date'] == today and r['status'] != 'Cancelled'),
+        'upcoming': sum(1 for r in rows if (r['date'] or '') > today and r['status'] in ('Pending', 'Confirmed')),
+    }
+
+    if flt in STATUSES:
+        rows = [r for r in rows if r['status'] == flt]
+    elif flt == 'Today':
+        rows = [r for r in rows if r['date'] == today and r['status'] != 'Cancelled']
+    elif flt == 'Upcoming':
+        rows = [r for r in rows if (r['date'] or '') >= today and r['status'] in ('Pending', 'Confirmed')]
+        rows.sort(key=lambda r: (r['date'], available_times.index(r['time']) if r['time'] in available_times else 99))
+    else:
+        flt = 'All'
+
+    if q:
+        needle = q.lower()
+        rows = [r for r in rows if needle in ' '.join(
+            str(r.get(k) or '') for k in ('name', 'phone', 'email', 'style', 'idea', 'date')).lower()]
+
+    return dict(bookings=rows, stats=stats, q=q, flt=flt, today=today, statuses=STATUSES)
+
+
+@app.route('/admin', methods=['GET', 'POST'])
+def admin():
+    if request.method == 'POST' and not session.get('admin'):
+        password = request.form.get('password') or ''
+        if hmac.compare_digest(password.encode(), ADMIN_PASSWORD.encode()):
             session.clear()
-            session["is_admin"] = True
-            return redirect(url_for("admin_dashboard"))
+            session['admin'] = True
+            session.permanent = True
+            return redirect(url_for('admin'))
+        return render_template('admin_login.html', error="Wrong password!", shop_name=SHOP_NAME)
 
-        flash("Incorrect administrator username or password.")
+    if not session.get('admin'):
+        return render_template('admin_login.html', error=None, shop_name=SHOP_NAME)
 
-    return page("Admin Login", """
-    <div class="panel" style="max-width:450px;margin:auto">
-        <h1>ADMIN LOGIN</h1>
-
-        <form method="post">
-            <label>Username</label>
-            <input name="username" required>
-
-            <label>Password</label>
-            <input type="password" name="password" required>
-
-            <button type="submit">LOGIN</button>
-        </form>
-    </div>
-    """)
+    return render_template('admin.html', **build_dashboard(request.args), **site_context())
 
 
-# =====================================================
-# 9. ADMIN DASHBOARD
-# =====================================================
-
-@app.route("/admin/dashboard")
-def admin_dashboard():
-    if not admin_required():
-        return redirect(url_for("admin_login"))
-
-    products = Product.query.order_by(Product.created_at.desc()).all()
-    orders = CustomerOrder.query.order_by(CustomerOrder.created_at.desc()).all()
-
-    return page("Admin Dashboard", """
-    <div class="actions">
-        <h1>ADMIN DASHBOARD</h1>
-        <a class="btn" href="{{ url_for('admin_add_product') }}">ADD PRODUCT</a>
-        <a class="btn" href="{{ url_for('admin_logout') }}">LOG OUT</a>
-    </div>
-
-    <h2>Products ({{ products|length }})</h2>
-
-    {% for p in products %}
-    <div class="panel">
-        <div class="actions">
-            <img src="{{ p.image_url }}" style="width:90px;height:90px;object-fit:cover;border-radius:8px">
-
-            <div>
-                <b>{{ p.name }}</b>
-                <p>KSh {{ "%.2f"|format(p.price) }} · {{ p.category }}</p>
-
-                <form method="post" action="{{ url_for('admin_delete_product', product_id=p.id) }}">
-                    <button type="submit">DELETE PRODUCT</button>
-                </form>
-            </div>
-        </div>
-    </div>
-    {% else %}
-    <p>No products added yet.</p>
-    {% endfor %}
-
-    <h2>Customer Orders ({{ orders|length }})</h2>
-
-    {% for order in orders %}
-    <div class="panel">
-        <b>Order #{{ order.id }} — {{ order.customer_name }}</b>
-        <p>Phone: {{ order.phone }}</p>
-        <p>Address: {{ order.address }}</p>
-        <p>Total: KSh {{ "%.2f"|format(order.total) }}</p>
-        <p>Status: {{ order.status }}</p>
-        <p>{{ order.items }}</p>
-    </div>
-    {% else %}
-    <p>No orders received yet.</p>
-    {% endfor %}
-    """, products=products, orders=orders)
-
-
-# =====================================================
-# 10. ADD PRODUCTS
-# =====================================================
-
-@app.route("/admin/add-product", methods=["GET", "POST"])
-def admin_add_product():
-    if not admin_required():
-        return redirect(url_for("admin_login"))
-
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        description = request.form.get("description", "").strip()
-        price = request.form.get("price", type=float)
-        category = request.form.get("category", "")
-        sizes = request.form.get("sizes", "").strip()
-        colours = request.form.get("colours", "").strip()
-        photo = request.files.get("photo")
-
-        if (
-            not name
-            or price is None
-            or price <= 0
-            or category not in ["Ladies", "Men"]
-            or not photo
-            or not photo.filename
-        ):
-            flash("Complete all required fields and select a product photo.")
-
-        elif not all([
-            os.environ.get("CLOUDINARY_CLOUD_NAME"),
-            os.environ.get("CLOUDINARY_API_KEY"),
-            os.environ.get("CLOUDINARY_API_SECRET")
-        ]):
-            flash("Product image hosting has not been configured yet.")
-
-        else:
-            try:
-                result = cloudinary.uploader.upload(
-                    photo,
-                    folder="pillys-online-store",
-                    resource_type="image"
-                )
-
-                product = Product(
-                    name=name,
-                    description=description,
-                    price=price,
-                    category=category,
-                    sizes=sizes,
-                    colours=colours,
-                    image_url=result["secure_url"]
-                )
-
-                db.session.add(product)
-                db.session.commit()
-
-                flash("Product added successfully.")
-                return redirect(url_for("admin_dashboard"))
-
-            except Exception:
-                db.session.rollback()
-                flash("Upload failed. Please check your image hosting settings.")
-
-    return page("Add Product", """
-    <h1>ADD A NEW PRODUCT</h1>
-
-    <form method="post" enctype="multipart/form-data" class="panel">
-
-        <label>Product name</label>
-        <input name="name" required>
-
-        <label>Description</label>
-        <textarea name="description"></textarea>
-
-        <label>Price (KSh)</label>
-        <input type="number" name="price" min="1" step="0.01" required>
-
-        <label>Category</label>
-        <select name="category" required>
-            <option value="Ladies">Ladies</option>
-            <option value="Men">Men</option>
-        </select>
-
-        <label>Available sizes</label>
-        <input name="sizes" placeholder="Example: 36, 37, 38, 39">
-
-        <label>Available colours</label>
-        <input name="colours" placeholder="Example: Black, White, Red">
-
-        <label>Product photo</label>
-        <input type="file" name="photo" accept="image/*" required>
-
-        <button type="submit">SAVE PRODUCT</button>
-    </form>
-    """)
-
-
-# =====================================================
-# 11. DELETE PRODUCTS
-# =====================================================
-
-@app.route("/admin/delete-product/<int:product_id>", methods=["POST"])
-def admin_delete_product(product_id):
-    if not admin_required():
-        return redirect(url_for("admin_login"))
-
-    product = db.get_or_404(Product, product_id)
-
-    db.session.delete(product)
-    db.session.commit()
-
-    flash("Product deleted successfully.")
-
-    return redirect(url_for("admin_dashboard"))
-
-
-# =====================================================
-# 12. ADMIN LOGOUT
-# =====================================================
-
-@app.route("/admin/logout")
+@app.route('/admin-logout')
 def admin_logout():
     session.clear()
-    return redirect(url_for("home"))
+    return redirect(url_for('home'))
 
 
-# =====================================================
-# 13. START APPLICATION
-# =====================================================
+@app.route('/download-database')
+@admin_required
+def download_database():
+    if os.path.exists(DB_PATH):
+        return send_file(DB_PATH, as_attachment=True, download_name='bookings.db')
+    return "Database file not found.", 404
 
-if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 5000))
-    )
+
+def back_to_admin():
+    return redirect(url_for('admin', q=request.form.get('q', ''), filter=request.form.get('filter', 'All')))
+
+
+@app.route('/admin/status/<int:booking_id>', methods=['POST'])
+@admin_required
+def set_status(booking_id):
+    status = request.form.get('status')
+    if status not in STATUSES:
+        return "Invalid status", 400
+    conn = get_db()
+    conn.execute('UPDATE bookings SET status = ? WHERE id = ?', (status, booking_id))
+    conn.commit()
+    conn.close()
+    return back_to_admin()
+
+
+@app.route('/admin/delete/<int:booking_id>', methods=['POST'])
+@admin_required
+def delete_booking(booking_id):
+    try:
+        conn = get_db()
+        conn.execute('DELETE FROM bookings WHERE id = ?', (booking_id,))
+        conn.commit()
+        conn.close()
+        return back_to_admin()
+    except Exception:
+        return "Error deleting booking", 500
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
