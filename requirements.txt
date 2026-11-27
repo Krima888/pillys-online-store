@@ -1,5 +1,7 @@
+
 Flask
-gunicorn
 Flask-SQLAlchemy
-Flask-Login
-Pillow
+gunicorn
+cloudinary
+psycopg2-binary
+Werkzeug
