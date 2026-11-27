@@ -128,7 +128,7 @@ def admin_required(view):
 # ===== PUBLIC PAGES =====
 @app.route('/')
 def home():
-    return render_template('home.html',
+    return render_template('index.html',
                            styles=tattoo_styles,
                            min_date=today_nairobi().isoformat(),
                            times=available_times,
