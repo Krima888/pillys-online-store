@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101014">
+    <meta name="description" content="Discover stylish men's and women's footwear at Pilly's Online Store.">
+    <title>Pilly's Online Store | Step Out in Style</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #101014;
+            color: white;
+            font-family: 'Montserrat', Arial, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .announcement {
+            background: #ff5a1f;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        header {
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #080808;
+            border-bottom: 1px solid #292929;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 900;
+            color: #ff5a1f;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            font-size: 12px;
+            font-weight: 700;
+            transition: .3s;
+        }
+
+        nav a:hover {
+            color: #ff5a1f;
+        }
+
+        .hero {
+            min-height: 540px;
+            padding: 80px 8%;
+            display: flex;
+            align-items: center;
+            background:
+                linear-gradient(90deg, rgba(0,0,0,.95), rgba(0,0,0,.55)),
+                url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1600');
+            background-position: center;
+            background-size: cover;
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .tag {
+            color: #ff6b32;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 7vw, 78px);
+            line-height: 1.05;
+            font-weight: 900;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: #ff5a1f;
+        }
+
+        .hero p {
+            color: #ddd;
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 27px;
+            background: #ff5a1f;
+            color: white;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            border-radius: 5px;
+            transition: .3s;
+        }
+
+        .btn:hover {
+            background: #d9430e;
+            transform: translateY(-3px);
+        }
+
+        section {
+            padding: 75px 7%;
+        }
+
+        .section-heading {
+            margin-bottom: 35px;
+        }
+
+        .section-heading small {
+            color: #ff5a1f;
+            letter-spacing: 3px;
+            font-weight: 800;
+        }
+
+        .section-heading h2 {
+            font-size: 34px;
+            font-weight: 900;
+            margin-top: 12px;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .category {
+            min-height: 300px;
+            display: flex;
+            align-items: end;
+            padding: 30px;
+            border-radius: 12px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,.9));
+        }
+
+        .category-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .category h3 {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .ladies {
+            background-image: url('https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=900');
+        }
+
+        .men {
+            background-image: url('https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?w=900');
+        }
+
+        .products {
+            background: #17171d;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .product-card {
+            background: #222229;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 18px;
+        }
+
+        .product-info h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .product-info p {
+            color: #ff6b32;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .empty-products {
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        .promo {
+            text-align: center;
+            background: linear-gradient(120deg, #3c124e, #16131d, #64220e);
+        }
+
+        .promo h2 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .promo p {
+            color: #ddd;
+            margin-bottom: 25px;
+        }
+
+        footer {
+            background: #080808;
+            padding: 45px 7%;
+            text-align: center;
+            color: #aaa;
+        }
+
+        footer strong {
+            color: #ff5a1f;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                justify-content: center;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .hero {
+                min-height: 450px;
+                padding: 55px 7%;
+            }
+
+            .categories {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2 {
+                font-size: 27px;
+            }
+
+            .promo h2 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        STEP INTO STYLE · WELCOME TO PILLY'S ONLINE STORE
+    </div>
+
+    <header>
+        <a href="/" class="logo">PILLY'S ONLINE STORE.</a>
+
+        <nav>
+            <a href="/">HOME</a>
+            <a href="/shop">SHOP ALL</a>
+            <a href="/shop?category=Ladies">LADIES</a>
+            <a href="/shop?category=Men">MEN</a>
+            <a href="/cart">MY CART</a>
+            <a href="/admin">ADMIN</a>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <div class="hero-content">
+            <div class="tag">STYLE STARTS FROM THE GROUND UP</div>
+
+            <h1>
+                WALK BOLD.<br>
+                LOOK <span>GOOD.</span>
+            </h1>
+
+            <p>
+                Discover footwear that speaks your style.
+                From everyday essentials to standout looks,
+                find your perfect pair at Pilly's Online Store.
+            </p>
+
+            <a href="/shop" class="btn">EXPLORE COLLECTION</a>
+        </div>
+    </div>
+
+    <section>
+        <div class="section-heading">
+            <small>FIND YOUR STYLE</small>
+            <h2>SHOP BY CATEGORY</h2>
+        </div>
+
+        <div class="categories">
+            <div class="category ladies">
+                <div class="category-content">
+                    <h3>LADIES COLLECTION</h3>
+                    <a href="/shop?category=Ladies" class="btn">SHOP LADIES</a>
+                </div>
+            </div>
+
+            <div class="category men">
+                <div class="category-content">
+                    <h3>MEN'S COLLECTION</h3>
+                    <a href="/shop?category=Men" class="btn">SHOP MEN</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="products">
+        <div class="section-heading">
+            <small>THE LATEST LOOKS</small>
+            <h2>OUR COLLECTION</h2>
+        </div>
+
+        <div class="empty-products">
+            Our latest footwear will appear here.
+            Visit the shop to explore available products.
+        </div>
+
+        <br>
+        <a href="/shop" class="btn">VIEW ALL PRODUCTS</a>
+    </section>
+
+    <section class="promo">
+        <h2>YOUR STYLE. YOUR STATEMENT.</h2>
+        <p>Find the pair that makes every step count.</p>
+        <a href="/shop" class="btn">START SHOPPING</a>
+    </section>
+
+    <footer>
+        <h3><strong>PILLY'S ONLINE STORE</strong></h3>
+        <p>Step out in style. Every single day.</p>
+        <br>
+        <p>© 2026 Pilly's Online Store. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
