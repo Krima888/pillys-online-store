@@ -5,17 +5,387 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#09090d">
-    <meta name="description" content="Discover stylish men's and ladies' footwear at PILLY'S ONLINE STORE. Find your perfect step and order through WhatsApp.">
-
-    <title>PILLY'S ONLINE STORE | Find Your Perfect Step</title>
+    <meta name="description" content="Discover stylish men's and ladies' footwear at PILLY'S ONLINE STORE.">
+    <title>PILLY'S ONLINE STORE | Your Style. Your Statement.</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body.promo-home {
+            background: #09090d;
+            color: #fff;
+            position: relative;
+            isolation: isolate;
+        }
+
+        body.promo-home::before {
+            content: "";
+            position: fixed;
+            inset: -35%;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 15% 25%, rgba(255,105,45,.27), transparent 35%),
+                radial-gradient(ellipse at 85% 20%, rgba(139,92,246,.28), transparent 35%),
+                radial-gradient(ellipse at 55% 85%, rgba(0,180,190,.13), transparent 35%);
+            background-size: 160% 160%;
+            animation: liveColours 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes liveColours {
+            0% { transform: translate(-5%, -3%) rotate(0deg); filter: hue-rotate(0deg); }
+            50% { transform: translate(4%, 3%) rotate(8deg); filter: hue-rotate(18deg); }
+            100% { transform: translate(-2%, 5%) rotate(-7deg); filter: hue-rotate(35deg); }
+        }
+
+        .promo-home *,
+        .promo-home *::before,
+        .promo-home *::after {
+            box-sizing: border-box;
+        }
+
+        .promo-home .announcement {
+            background: linear-gradient(90deg, #ff713d, #ff9b50, #b28aff);
+            color: #09090d;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .promo-home .site-header {
+            background: rgba(9,9,13,.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255,255,255,.13);
+        }
+
+        .promo-home .header-inner {
+            max-width: 1250px;
+        }
+
+        .promo-home .logo {
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: .3px;
+        }
+
+        .promo-home .logo span {
+            color: #ff713d;
+        }
+
+        .promo-home nav a {
+            font-weight: 900;
+            font-size: 14px;
+            letter-spacing: .4px;
+        }
+
+        .promo-home .hero {
+            width: min(1250px, 94%);
+            min-height: 440px;
+            margin: 28px auto 38px;
+            padding: clamp(28px, 6vw, 75px);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.17);
+            border-radius: 24px;
+            background:
+                linear-gradient(110deg, rgba(10,10,16,.97), rgba(18,13,28,.88)),
+                #111117;
+            box-shadow: 0 25px 80px rgba(0,0,0,.3);
+        }
+
+        .promo-home .hero::after {
+            content: "P";
+            position: absolute;
+            right: 7%;
+            top: 50%;
+            transform: translateY(-50%) rotate(-8deg);
+            font-size: clamp(180px, 32vw, 390px);
+            line-height: 1;
+            font-weight: 1000;
+            color: rgba(255,113,61,.09);
+            text-shadow: 15px 15px 0 rgba(155,117,255,.08);
+            pointer-events: none;
+        }
+
+        .promo-home .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 690px;
+        }
+
+        .promo-home .hero-tag {
+            color: #ff956d;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin: 0 0 15px;
+        }
+
+        .promo-home .hero h1 {
+            font-size: clamp(43px, 7vw, 82px);
+            font-weight: 1000;
+            line-height: .99;
+            letter-spacing: -2px;
+            margin: 0 0 20px;
+        }
+
+        .promo-home .hero h1 span {
+            background: linear-gradient(90deg, #ff713d, #ffb36e, #ad8aff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .promo-home .hero p:not(.hero-tag) {
+            max-width: 540px;
+            color: #eeeeF5;
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.65;
+        }
+
+        .promo-home .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 27px;
+        }
+
+        .promo-home .btn {
+            min-height: 51px;
+            padding: 14px 23px;
+            font-size: 14px;
+            font-weight: 900;
+            letter-spacing: .5px;
+            border-radius: 9px;
+        }
+
+        .promo-home .btn-secondary {
+            background: #8658e9;
+            color: #fff;
+        }
+
+        .promo-home .categories-section {
+            width: min(1160px, 92%);
+            margin: 45px auto;
+        }
+
+        .promo-home .section-heading {
+            text-align: center;
+            margin-bottom: 23px;
+        }
+
+        .promo-home .section-title {
+            color: #fff;
+            font-size: clamp(27px, 4vw, 39px);
+            font-weight: 1000;
+            letter-spacing: -.5px;
+            margin: 0 0 9px;
+        }
+
+        .promo-home .section-subtitle {
+            color: #e0deea;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .promo-home .categories {
+            width: 100%;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .promo-home .category-card {
+            min-height: 245px;
+            padding: 30px;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,.17);
+            background:
+                radial-gradient(circle at 90% 10%, rgba(255,113,61,.25), transparent 48%),
+                rgba(19,19,29,.94);
+            transition: transform .25s ease, border-color .25s ease;
+        }
+
+        .promo-home .category-card:nth-child(2) {
+            background:
+                radial-gradient(circle at 90% 10%, rgba(155,117,255,.28), transparent 48%),
+                rgba(19,19,29,.94);
+        }
+
+        .promo-home .category-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff713d;
+        }
+
+        .promo-home .category-card h2 {
+            font-size: 29px;
+            font-weight: 1000;
+        }
+
+        .promo-home .category-card p {
+            font-size: 16px;
+            color: #e5e3ed;
+            font-weight: 600;
+        }
+
+        .promo-home .how-to-shop {
+            width: min(1160px, 92%);
+            margin: 45px auto;
+            padding: 30px;
+            background: rgba(17,17,25,.94);
+            border: 1px solid rgba(255,255,255,.14);
+        }
+
+        .promo-home .steps {
+            grid-template-columns: repeat(3, minmax(0,1fr));
+        }
+
+        .promo-home .step {
+            background: rgba(35,31,48,.85);
+            border-color: rgba(255,255,255,.13);
+        }
+
+        .promo-home .step h3 {
+            font-size: 17px;
+            font-weight: 1000;
+        }
+
+        .promo-home .step p {
+            color: #eeedf4;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .promo-home .whatsapp-section {
+            width: min(1160px, 92%);
+            background:
+                linear-gradient(110deg, rgba(255,113,61,.15), rgba(139,92,246,.2)),
+                #17131f;
+            border: 1px solid rgba(180,145,255,.5);
+        }
+
+        .promo-home .whatsapp-section h2 {
+            font-weight: 1000;
+        }
+
+        .promo-home .site-footer {
+            background: rgba(5,5,9,.96);
+        }
+
+        .promo-home .site-footer h3 {
+            font-weight: 900;
+        }
+
+        @media (max-width: 768px) {
+            .promo-home .hero {
+                min-height: 0;
+                margin: 14px auto 25px;
+                padding: 30px 22px;
+                border-radius: 17px;
+            }
+
+            .promo-home .hero::after {
+                right: -4%;
+                top: 20%;
+                font-size: 190px;
+                opacity: .7;
+            }
+
+            .promo-home .hero h1 {
+                font-size: clamp(42px, 11vw, 57px);
+                letter-spacing: -1.5px;
+            }
+
+            .promo-home .hero p:not(.hero-tag) {
+                font-size: 16px;
+                line-height: 1.55;
+            }
+
+            .promo-home .hero-actions {
+                gap: 9px;
+            }
+
+            .promo-home .hero-actions .btn {
+                flex: 1 1 135px;
+                padding: 12px 10px;
+            }
+
+            .promo-home .categories-section {
+                margin: 28px auto;
+            }
+
+            .promo-home .categories {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .promo-home .category-card {
+                min-height: 175px;
+                padding: 22px;
+            }
+
+            .promo-home .category-card h2 {
+                font-size: 24px;
+            }
+
+            .promo-home .how-to-shop {
+                margin: 28px auto;
+                padding: 22px 17px;
+            }
+
+            .promo-home .steps {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .promo-home .step {
+                padding: 15px;
+            }
+
+            .promo-home .whatsapp-section {
+                padding: 24px 16px;
+            }
+
+            .promo-home .whatsapp-section h2 {
+                font-size: 23px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .promo-home .logo {
+                font-size: 16px;
+            }
+
+            .promo-home .hero h1 {
+                font-size: 39px;
+            }
+
+            .promo-home .hero-actions .btn {
+                flex-basis: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .promo-home::before {
+                animation: none !important;
+            }
+
+            .promo-home *,
+            .promo-home *::before,
+            .promo-home *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
 
-<body>
+<body class="promo-home">
 
     <div class="announcement">
-        STYLE THAT MOVES WITH YOU — SHOP PILLY'S ONLINE
+        STYLE THAT MOVES WITH YOU — WELCOME TO PILLY'S
     </div>
 
     <header class="site-header">
@@ -25,15 +395,10 @@
                 PILLY'S <span>ONLINE STORE</span>
             </a>
 
-            <button id="menuToggle"
-                    class="menu-toggle"
-                    type="button"
-                    aria-label="Open navigation menu"
-                    aria-expanded="false"
-                    aria-controls="mainNavigation">
-                <span></span>
-                <span></span>
-                <span></span>
+            <button id="menuToggle" class="menu-toggle"
+                    type="button" aria-label="Open navigation menu"
+                    aria-expanded="false" aria-controls="mainNavigation">
+                <span></span><span></span><span></span>
             </button>
 
             <nav id="mainNavigation" aria-label="Main navigation">
@@ -49,141 +414,108 @@
 
     <main>
 
-        <!-- MAIN PROMOTION -->
         <section class="hero">
             <div class="hero-content">
-
-                <p class="hero-tag">WELCOME TO PILLY'S ONLINE STORE</p>
+                <p class="hero-tag">STEP INTO SOMETHING DIFFERENT</p>
 
                 <h1>
-                    FIND YOUR<br>
-                    PERFECT <span>STEP.</span>
+                    YOUR STYLE.<br>
+                    YOUR <span>STATEMENT.</span>
                 </h1>
 
                 <p>
-                    Discover stylish footwear for every occasion.
-                    Explore our collections and find the look
-                    that speaks to you.
+                    Discover footwear that brings your look together.
+                    Explore stylish collections for ladies and men
+                    and find the pair that matches your personality.
                 </p>
 
                 <div class="hero-actions">
                     <a href="{{ url_for('shop', category='Ladies') }}" class="btn">
                         SHOP LADIES
                     </a>
-
                     <a href="{{ url_for('shop', category='Men') }}"
                        class="btn btn-secondary">
                         SHOP MEN
                     </a>
                 </div>
-
             </div>
         </section>
 
-        <!-- SHOPPING CATEGORIES -->
         <section class="categories-section">
-
             <div class="section-heading">
-                <p class="hero-tag">EXPLORE OUR COLLECTIONS</p>
-                <h2 class="section-title">SHOP YOUR STYLE</h2>
+                <p class="hero-tag">FIND YOUR LOOK</p>
+                <h2 class="section-title">EXPLORE THE COLLECTIONS</h2>
                 <p class="section-subtitle">
-                    Choose your collection and discover your next favourite pair.
+                    Great style starts with the right pair.
                 </p>
             </div>
 
             <div class="categories">
-
                 <article class="category-card">
+                    <p class="hero-tag">STYLE. CONFIDENCE. ELEGANCE.</p>
                     <h2>LADIES' WEAR</h2>
-                    <p>Discover fashionable footwear made to stand out.</p>
-                    <a href="{{ url_for('shop', category='Ladies') }}"
-                       class="btn">
-                        EXPLORE LADIES
+                    <p>Explore footwear for every mood and occasion.</p>
+                    <a href="{{ url_for('shop', category='Ladies') }}" class="btn">
+                        DISCOVER LADIES
                     </a>
                 </article>
 
                 <article class="category-card">
+                    <p class="hero-tag">SMART. BOLD. TIMELESS.</p>
                     <h2>MEN'S WEAR</h2>
-                    <p>Find the perfect style for your everyday look.</p>
+                    <p>Find your next favourite pair and own your style.</p>
                     <a href="{{ url_for('shop', category='Men') }}"
                        class="btn btn-secondary">
-                        EXPLORE MEN
+                        DISCOVER MEN
                     </a>
                 </article>
-
             </div>
         </section>
 
-        <!-- HOW TO ORDER -->
         <section class="how-to-shop">
-
-            <p class="hero-tag">SIMPLE AND CONVENIENT</p>
-            <h2 class="section-title">HOW TO SHOP & PLACE YOUR ORDER</h2>
+            <p class="hero-tag">SHOP WITH EASE</p>
+            <h2 class="section-title">HOW TO ORDER</h2>
 
             <div class="steps">
-
                 <article class="step">
                     <h3>01 — EXPLORE</h3>
-                    <p>
-                        Choose Ladies or Men's Wear and browse
-                        the available products.
-                    </p>
+                    <p>Choose your collection and browse the available footwear.</p>
                 </article>
 
                 <article class="step">
-                    <h3>02 — ORDER</h3>
-                    <p>
-                        Select your preferred items, add them
-                        to your shopping bag and submit your order.
-                    </p>
+                    <h3>02 — PLACE YOUR ORDER</h3>
+                    <p>Add your preferred items to your shopping bag and submit your order.</p>
                 </article>
 
                 <article class="step">
-                    <h3>03 — CONFIRM</h3>
-                    <p>
-                        Confirm your order through WhatsApp.
-                        Arrange payment and delivery with us.
-                    </p>
+                    <h3>03 — CONFIRM & RECEIVE</h3>
+                    <p>Confirm your order through WhatsApp and arrange payment and delivery.</p>
                 </article>
-
             </div>
         </section>
 
-        <!-- WHATSAPP -->
         <section class="whatsapp-section">
+            <h2>YOUR NEXT FAVOURITE PAIR IS WAITING.</h2>
+            <p>Need assistance? Talk to PILLY'S ONLINE STORE directly.</p>
 
-            <h2>READY TO FIND YOUR PERFECT PAIR?</h2>
-
-            <p>
-                Have a question or need assistance?
-                Contact PILLY'S ONLINE STORE directly.
-            </p>
-
-            <a href="{{ whatsapp_url }}"
-               class="btn"
-               target="_blank"
-               rel="noopener">
+            <a href="{{ whatsapp_url }}" class="btn"
+               target="_blank" rel="noopener">
                 CHAT WITH US ON WHATSAPP
             </a>
-
         </section>
 
     </main>
 
-    <!-- FOOTER -->
     <footer class="site-footer">
-
         <div class="footer-inner">
 
             <div>
                 <h3>PILLY'S ONLINE STORE</h3>
-                <p>
-                    Your style. Your choice. Your perfect step.
-                </p>
+                <p>Your style. Your statement. Your perfect step.</p>
             </div>
 
             <div>
-                <h3>SHOP</h3>
+                <h3>SHOP COLLECTIONS</h3>
                 <a href="{{ url_for('shop', category='Ladies') }}">Ladies' Wear</a><br>
                 <a href="{{ url_for('shop', category='Men') }}">Men's Wear</a><br>
                 <a href="{{ url_for('cart') }}">Shopping Bag</a>
@@ -200,9 +532,8 @@
         </div>
 
         <p style="text-align:center; margin-top:25px;">
-            © {{ current_year }} PILLY'S ONLINE STORE. All rights reserved.
+            © PILLY'S ONLINE STORE. All rights reserved.
         </p>
-
     </footer>
 
     <script>
@@ -212,7 +543,6 @@
         if (menuToggle && navigation) {
             menuToggle.addEventListener("click", function () {
                 const isOpen = navigation.classList.toggle("active");
-
                 menuToggle.setAttribute("aria-expanded", isOpen);
                 menuToggle.setAttribute(
                     "aria-label",
@@ -224,7 +554,6 @@
                 link.addEventListener("click", function () {
                     navigation.classList.remove("active");
                     menuToggle.setAttribute("aria-expanded", "false");
-                    menuToggle.setAttribute("aria-label", "Open navigation menu");
                 });
             });
 
@@ -232,7 +561,6 @@
                 if (event.key === "Escape") {
                     navigation.classList.remove("active");
                     menuToggle.setAttribute("aria-expanded", "false");
-                    menuToggle.setAttribute("aria-label", "Open navigation menu");
                 }
             });
         }
