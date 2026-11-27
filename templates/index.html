@@ -5,254 +5,311 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#09090d">
-    <meta name="description" content="Discover stylish men's and ladies' footwear at PILLY'S ONLINE STORE.">
-    <title>PILLY'S ONLINE STORE</title>
+    <meta name="description" content="Shop stylish men's and ladies' footwear at PILLY'S ONLINE STORE. Find your perfect pair and order easily through WhatsApp.">
+
+    <title>PILLY'S ONLINE STORE | Style Starts Here</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body>
 
-<div class="topline">
-    STYLE • COMFORT • CONFIDENCE
-</div>
+    <!-- ANNOUNCEMENT -->
+    <div class="topline">
+        STYLE • COMFORT • CONFIDENCE
+    </div>
 
-<header class="site-header">
-    <a href="{{ url_for('home') }}" class="brand">
-        <span class="brand-mark">P</span>
-        <span>PILLY'S <b>ONLINE STORE</b></span>
-    </a>
+    <!-- NAVIGATION -->
+    <header class="site-header">
 
-    <button class="menu-toggle" id="menuToggle"
-            type="button" aria-label="Open navigation menu"
-            aria-expanded="false" aria-controls="mainNavigation">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
-
-    <nav class="main-nav" id="mainNavigation">
-        <a href="{{ url_for('home') }}" class="active">Home</a>
-        <a href="{{ url_for('shop') }}">Shop All</a>
-        <a href="{{ url_for('shop', category='Ladies') }}">Ladies</a>
-        <a href="{{ url_for('shop', category='Men') }}">Men</a>
-        <a href="{{ url_for('cart') }}">Shopping Bag</a>
-        <a href="{{ url_for('admin_login') }}">Admin</a>
-    </nav>
-</header>
-
-<main>
-
-    <section class="hero">
-        <div class="hero-content">
-            <p class="eyebrow">WELCOME TO PILLY'S</p>
-
-            <h1>STEP INTO<br><span>YOUR STYLE.</span></h1>
-
-            <p class="hero-description">
-                Discover footwear that brings together style,
-                comfort and confidence. Find your perfect pair today.
-            </p>
-
-            <div class="hero-actions">
-                <a href="{{ url_for('shop') }}" class="btn btn-primary">
-                    SHOP COLLECTION
-                </a>
-                <a href="{{ url_for('shop', category='Ladies') }}"
-                   class="btn btn-outline">
-                    EXPLORE LADIES
-                </a>
-            </div>
-
-            <div class="hero-note">
-                <span></span> YOUR STYLE. YOUR STATEMENT.
-            </div>
-        </div>
-
-        <div class="hero-visual">
-            <div class="hero-circle"></div>
-            <div class="hero-card">
-                <span class="hero-card-label">THE NEW LOOK</span>
-                <div class="hero-symbol">P.</div>
-                <p>WALK WITH CONFIDENCE.</p>
-            </div>
-            <div class="hero-floating">STYLE<br>STARTS<br>HERE.</div>
-        </div>
-    </section>
-
-    <section class="benefits-strip">
-        <div>✦ QUALITY FOOTWEAR</div>
-        <div>✦ MEN & LADIES</div>
-        <div>✦ EASY WHATSAPP ORDERING</div>
-    </section>
-
-    <section class="section-pad categories-section">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">FIND YOUR FIT</p>
-                <h2>SHOP BY <span>CATEGORY</span></h2>
-            </div>
-            <a href="{{ url_for('shop') }}" class="text-link">VIEW ALL →</a>
-        </div>
-
-        <div class="category-grid">
-            <a href="{{ url_for('shop', category='Ladies') }}"
-               class="category-card ladies-card">
-                <div class="category-number">01</div>
-                <div>
-                    <p>EXPLORE THE COLLECTION</p>
-                    <h3>LADIES</h3>
-                    <span>SHOP NOW →</span>
-                </div>
-            </a>
-
-            <a href="{{ url_for('shop', category='Men') }}"
-               class="category-card men-card">
-                <div class="category-number">02</div>
-                <div>
-                    <p>EXPLORE THE COLLECTION</p>
-                    <h3>MEN</h3>
-                    <span>SHOP NOW →</span>
-                </div>
-            </a>
-        </div>
-    </section>
-
-    <section class="section-pad latest-section">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">HANDPICKED FOR YOU</p>
-                <h2>LATEST <span>ARRIVALS</span></h2>
-            </div>
-            <a href="{{ url_for('shop') }}" class="text-link">SHOP ALL →</a>
-        </div>
-
-        {% if products %}
-        <div class="product-grid">
-            {% for p in products %}
-            <a href="{{ url_for('product_detail', product_id=p.id) }}"
-               class="product-card">
-                <div class="product-image">
-                    {% if p.image_url %}
-                    <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
-                    {% else %}
-                    <div class="product-placeholder">P.</div>
-                    {% endif %}
-                    <span class="product-tag">AVAILABLE</span>
-                </div>
-
-                <div class="product-info">
-                    <p class="product-category">{{ p.category }}</p>
-                    <h3>{{ p.name }}</h3>
-                    <div class="product-bottom">
-                        <span class="product-price">KSh {{ p.price }}</span>
-                        <span class="product-arrow">→</span>
-                    </div>
-                </div>
-            </a>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-products">
-            <h3>NEW STYLES COMING SOON</h3>
-            <p>Our latest footwear collection will appear here.</p>
-        </div>
-        {% endif %}
-
-        <div class="center-action">
-            <a href="{{ url_for('shop') }}" class="btn btn-outline">
-                EXPLORE ALL PRODUCTS
-            </a>
-        </div>
-    </section>
-
-    <section class="contact-banner">
-        <div>
-            <p class="eyebrow">READY FOR YOUR NEXT PAIR?</p>
-            <h2>YOUR NEXT FAVOURITE<br><span>PAIR IS WAITING.</span></h2>
-            <p>Browse our collection and order conveniently through WhatsApp.</p>
-        </div>
-
-        <a href="{{ whatsapp_url }}" target="_blank"
-           rel="noopener" class="btn btn-primary">
-            ORDER ON WHATSAPP →
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-mark">P</span>
+            <span>PILLY'S <b>ONLINE STORE</b></span>
         </a>
-    </section>
 
-</main>
+        <button
+            class="menu-toggle"
+            id="menuToggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mainNavigation">
 
-<footer class="site-footer">
-    <div class="footer-main">
-        <div class="footer-brand">
-            <a href="{{ url_for('home') }}" class="brand">
-                <span class="brand-mark">P</span>
-                <span>PILLY'S <b>ONLINE STORE</b></span>
-            </a>
-            <p>Step into style. Walk with confidence.</p>
-        </div>
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
 
-        <div class="footer-links">
-            <h4>EXPLORE</h4>
-            <a href="{{ url_for('home') }}">Home</a>
-            <a href="{{ url_for('shop') }}">Shop All</a>
+        <nav class="main-nav" id="mainNavigation">
+            <a href="{{ url_for('home') }}" class="active">Home</a>
             <a href="{{ url_for('shop', category='Ladies') }}">Ladies</a>
             <a href="{{ url_for('shop', category='Men') }}">Men</a>
-        </div>
-
-        <div class="footer-links">
-            <h4>YOUR ORDER</h4>
             <a href="{{ url_for('cart') }}">Shopping Bag</a>
             <a href="{{ url_for('admin_login') }}">Admin</a>
-            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener">WhatsApp Us</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <p class="eyebrow">WELCOME TO PILLY'S ONLINE STORE</p>
+
+                <h1>
+                    FIND YOUR<br>
+                    <span>PERFECT STEP.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Discover footwear that matches your style.
+                    Explore our men's and ladies' collections
+                    and find the perfect pair for every occasion.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{{ url_for('shop', category='Ladies') }}"
+                       class="btn btn-primary">
+                        SHOP LADIES
+                    </a>
+
+                    <a href="{{ url_for('shop', category='Men') }}"
+                       class="btn btn-outline">
+                        SHOP MEN
+                    </a>
+                </div>
+
+                <div class="hero-note">
+                    <span></span>
+                    YOUR STYLE. YOUR STATEMENT.
+                </div>
+
+            </div>
+
+            <div class="hero-visual">
+                <div class="hero-circle"></div>
+
+                <div class="hero-card">
+                    <span class="hero-card-label">PILLY'S COLLECTION</span>
+                    <div class="hero-symbol">P.</div>
+                    <p>WALK WITH CONFIDENCE.</p>
+                </div>
+
+                <div class="hero-floating">
+                    STYLE<br>STARTS HERE.
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SHOPPING CATEGORIES -->
+        <section class="section-pad categories-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">EXPLORE OUR COLLECTIONS</p>
+                    <h2>CHOOSE YOUR <span>STYLE</span></h2>
+                </div>
+            </div>
+
+            <div class="category-grid">
+
+                <a href="{{ url_for('shop', category='Ladies') }}"
+                   class="category-card ladies-card">
+
+                    <div class="category-number">01</div>
+
+                    <div class="category-content">
+                        <p>STYLE MADE FOR YOU</p>
+                        <h3>LADIES' WEAR</h3>
+                        <span>EXPLORE COLLECTION →</span>
+                    </div>
+
+                </a>
+
+                <a href="{{ url_for('shop', category='Men') }}"
+                   class="category-card men-card">
+
+                    <div class="category-number">02</div>
+
+                    <div class="category-content">
+                        <p>OWN YOUR LOOK</p>
+                        <h3>MEN'S WEAR</h3>
+                        <span>EXPLORE COLLECTION →</span>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- HOW TO ORDER -->
+        <section class="ordering-section">
+
+            <div class="ordering-inner">
+
+                <div class="ordering-heading">
+                    <p class="eyebrow">SIMPLE AND CONVENIENT</p>
+                    <h2>HOW TO <span>SHOP & ORDER</span></h2>
+                    <p>
+                        Getting your favourite pair is easy.
+                        Follow these three simple steps.
+                    </p>
+                </div>
+
+                <div class="order-steps">
+
+                    <div class="order-step">
+                        <div class="step-number">01</div>
+                        <h3>CHOOSE</h3>
+                        <p>
+                            Browse the ladies' or men's collection
+                            and select your favourite footwear.
+                        </p>
+                    </div>
+
+                    <div class="order-step">
+                        <div class="step-number">02</div>
+                        <h3>ORDER</h3>
+                        <p>
+                            Add your selection to your shopping bag
+                            and submit your order through WhatsApp.
+                        </p>
+                    </div>
+
+                    <div class="order-step">
+                        <div class="step-number">03</div>
+                        <h3>PAY & RECEIVE</h3>
+                        <p>
+                            Confirm your order, arrange payment
+                            and delivery with us.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- WHATSAPP CONTACT -->
+        <section class="contact-banner">
+
+            <div class="contact-content">
+                <p class="eyebrow">NEED HELP WITH YOUR ORDER?</p>
+
+                <h2>LET'S GET YOU<br><span>THE PERFECT PAIR.</span></h2>
+
+                <p>
+                    Have a question? Contact us directly on WhatsApp
+                    and we'll be happy to assist.
+                </p>
+            </div>
+
+            <a href="{{ whatsapp_url }}"
+               target="_blank"
+               rel="noopener"
+               class="btn btn-primary">
+                CHAT WITH US ON WHATSAPP →
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="footer-main">
+
+            <div class="footer-brand">
+                <a href="{{ url_for('home') }}" class="brand">
+                    <span class="brand-mark">P</span>
+                    <span>PILLY'S <b>ONLINE STORE</b></span>
+                </a>
+
+                <p>
+                    Quality footwear. Great style.
+                    Confidence in every step.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <h4>COLLECTIONS</h4>
+                <a href="{{ url_for('shop', category='Ladies') }}">Ladies' Wear</a>
+                <a href="{{ url_for('shop', category='Men') }}">Men's Wear</a>
+                <a href="{{ url_for('cart') }}">Shopping Bag</a>
+            </div>
+
+            <div class="footer-links">
+                <h4>CONTACT</h4>
+                <a href="{{ whatsapp_url }}" target="_blank" rel="noopener">
+                    WhatsApp Us
+                </a>
+                <p>Send Money via M-PESA</p>
+                <strong>0721 857 000</strong>
+            </div>
+
         </div>
 
-        <div class="footer-links">
-            <h4>M-PESA PAYMENT</h4>
-            <p>Send Money</p>
-            <strong>0721 857 000</strong>
+        <div class="footer-bottom">
+            <p>© 2026 PILLY'S ONLINE STORE. ALL RIGHTS RESERVED.</p>
+            <p>STYLE • COMFORT • CONFIDENCE</p>
         </div>
-    </div>
 
-    <div class="footer-bottom">
-        <p>© {{ 2026 }} PILLY'S ONLINE STORE. ALL RIGHTS RESERVED.</p>
-        <p>STYLE • COMFORT • CONFIDENCE</p>
-    </div>
-</footer>
+    </footer>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const toggle = document.getElementById("menuToggle");
-    const navigation = document.getElementById("mainNavigation");
+    <!-- MOBILE NAVIGATION SCRIPT -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
 
-    if (!toggle || !navigation) return;
+        const toggle = document.getElementById("menuToggle");
+        const navigation = document.getElementById("mainNavigation");
 
-    function closeMenu() {
-        document.body.classList.remove("menu-open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Open navigation menu");
-    }
+        if (!toggle || !navigation) return;
 
-    toggle.addEventListener("click", function () {
-        const isOpen = document.body.classList.toggle("menu-open");
+        function closeMenu() {
+            document.body.classList.remove("menu-open");
 
-        toggle.setAttribute("aria-expanded", String(isOpen));
-        toggle.setAttribute(
-            "aria-label",
-            isOpen ? "Close navigation menu" : "Open navigation menu"
-        );
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", "Open navigation menu");
+        }
+
+        toggle.addEventListener("click", function () {
+
+            const isOpen = document.body.classList.toggle("menu-open");
+
+            toggle.setAttribute("aria-expanded", String(isOpen));
+
+            toggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation menu" : "Open navigation menu"
+            );
+
+        });
+
+        navigation.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", closeMenu);
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeMenu();
+            }
+        });
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 768) {
+                closeMenu();
+            }
+        });
+
     });
-
-    navigation.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") closeMenu();
-    });
-
-    window.addEventListener("resize", function () {
-        if (window.innerWidth > 768) closeMenu();
-    });
-});
-</script>
+    </script>
 
 </body>
 </html>
