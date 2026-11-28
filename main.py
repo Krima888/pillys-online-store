@@ -1,4 +1,3 @@
-
 import os
 import re
 import json
@@ -419,10 +418,23 @@ def product_detail(product_id):
         f'<option value="{esc(x)}">{esc(x)}</option>' for x in colours
     ) or '<option value="">Standard</option>'
 
+    image_url = (product["image_url"] or "").strip()
+    product_url = url_for("product_detail", product_id=product_id, _external=True)
+    inquiry_message = (
+        f"Hello PILLY'S ONLINE STORE! I would like to enquire about this exact product:\n\n"
+        f"Product: {product['name']}\n"
+        f"Category: {product['category']}\n"
+        f"Price: {money(product['price'])}\n"
+        f"Product page: {product_url}\n"
+        f"Product image: {image_url if image_url else 'No product image link available'}\n\n"
+        "Please confirm availability and help me with this item."
+    )
+    inquiry_wa_url = whatsapp_link(inquiry_message)
+
     content = f"""
-    <div class="two-col">
+    <div class="two-col product-detail-layout">
         <div>
-            <img src="{esc(product['image_url'])}" alt="{esc(product['name'])}"
+            <img src="{esc(image_url or 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900')}" alt="{esc(product['name'])}"
                  style="width:100%;max-height:540px;object-fit:cover;border-radius:10px">
         </div>
         <div>
@@ -439,12 +451,59 @@ def product_detail(product_id):
                 <input type="number" name="quantity" min="1" max="20" value="1">
                 <button class="btn btn-orange btn-full" type="submit">ADD TO SHOPPING BAG</button>
             </form>
-            <a class="btn btn-whatsapp" target="_blank"
-               href="{whatsapp_link('Hello, I am interested in ' + product['name'])}">
-               Ask about this product on WhatsApp
-            </a>
+            <div class="panel" style="margin-top:15px">
+                <h3 style="margin:0 0 8px">Want to ask about this exact item?</h3>
+                <p class="muted" style="margin-bottom:14px">We'll include the product name, price, page and photo link in your WhatsApp inquiry.</p>
+                <button class="btn btn-whatsapp btn-full" type="button"
+                    id="productWhatsAppShare"
+                    data-message="{esc(inquiry_message)}"
+                    data-image="{esc(image_url)}"
+                    data-fallback="{esc(inquiry_wa_url)}">
+                    INQUIRE ABOUT THIS PRODUCT ON WHATSAPP
+                </button>
+                <p class="muted" style="margin-top:10px">On supported phones, you can attach the actual product photo from the share menu. Otherwise, the message includes its image link.</p>
+            </div>
         </div>
     </div>
+    <script>
+    (function () {{
+        const button = document.getElementById('productWhatsAppShare');
+        if (!button) return;
+        button.addEventListener('click', async function () {{
+            const message = button.dataset.message;
+            const imageUrl = button.dataset.image;
+            const fallbackUrl = button.dataset.fallback;
+            const originalText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'PREPARING YOUR INQUIRY...';
+            try {{
+                if (navigator.share && imageUrl && navigator.canShare) {{
+                    const response = await fetch(imageUrl, {{mode: 'cors'}});
+                    if (!response.ok) throw new Error('Image could not be fetched');
+                    const blob = await response.blob();
+                    const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+                    const photo = new File([blob], 'pillys-product.' + extension, {{type: blob.type || 'image/jpeg'}});
+                    const shareData = {{title: "PILLY'S ONLINE STORE product inquiry", text: message, files: [photo]}};
+                    if (navigator.canShare({{files: [photo]}})) {{
+                        await navigator.share(shareData);
+                        return;
+                    }}
+                }}
+                if (navigator.share) {{
+                    await navigator.share({{title: "PILLY'S ONLINE STORE product inquiry", text: message}});
+                }} else {{
+                    window.open(fallbackUrl, '_blank', 'noopener');
+                }}
+            }} catch (error) {{
+                if (error && error.name === 'AbortError') return;
+                window.open(fallbackUrl, '_blank', 'noopener');
+            }} finally {{
+                button.disabled = false;
+                button.textContent = originalText;
+            }}
+        }});
+    }})();
+    </script>
     """
     return page(product["name"], content)
 
@@ -585,18 +644,27 @@ def checkout():
 
         for item in items:
             p = item["product"]
+            product_url = url_for("product_detail", product_id=p["id"], _external=True)
+            image_url = (p["image_url"] or "").strip()
             order_items.append({
                 "product_id": p["id"],
                 "name": p["name"],
+                "category": p["category"],
                 "quantity": item["quantity"],
                 "size": item["size"],
                 "colour": item["colour"],
                 "price": float(p["price"]),
-                "subtotal": item["subtotal"]
+                "subtotal": item["subtotal"],
+                "product_url": product_url,
+                "image_url": image_url
             })
             message_lines.append(
-                f"{p['name']} x {item['quantity']} "
-                f"(Size: {item['size']}, Colour: {item['colour']})"
+                f"PRODUCT: {p['name']} | Category: {p['category']} | "
+                f"Qty: {item['quantity']} | Size: {item['size'] or 'Not selected'} | "
+                f"Colour: {item['colour'] or 'Not selected'} | "
+                f"Unit price: {money(p['price'])} | Subtotal: {money(item['subtotal'])}\n"
+                f"Product page: {product_url}\n"
+                f"Product photo: {image_url if image_url else 'No image link available'}"
             )
 
         conn = get_db()
@@ -615,13 +683,17 @@ def checkout():
 
         session["cart"] = []
 
+        products_text = "\n\n".join(message_lines)
         message = (
-            f"Hello PILLY'S ONLINE STORE. I have placed order #{order_id}. "
-            f"Name: {name}. Phone: {phone}. Address: {address}. "
-            f"Items: {'; '.join(message_lines)}. "
-            f"Total: {money(total)}. "
-            f"I will confirm M-PESA payment to {MPESA_NUMBER}. "
-            "Please confirm delivery arrangements."
+            f"NEW CUSTOMER ORDER - PILLY'S ONLINE STORE\n"
+            f"Order number: #{order_id}\n"
+            f"Customer name: {name}\n"
+            f"Customer phone: {phone}\n"
+            f"Delivery location: {address or 'To be confirmed'}\n\n"
+            f"ORDERED PRODUCTS:\n{products_text}\n\n"
+            f"ORDER TOTAL: {money(total)}\n"
+            f"Payment method: M-PESA Send Money to {MPESA_NUMBER}\n"
+            "Please confirm this order and advise on delivery arrangements."
         )
 
         return redirect(whatsapp_link(message))
