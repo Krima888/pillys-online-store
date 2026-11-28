@@ -6,562 +6,979 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#09090d">
     <meta name="description" content="Discover stylish men's and ladies' footwear at PILLY'S ONLINE STORE.">
-    <title>PILLY'S ONLINE STORE | Your Style. Your Statement.</title>
+    <title>PILLY'S ONLINE STORE | Futuristic Luxury</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
-        body.promo-home {
-            background: #09090d;
-            color: #fff;
-            position: relative;
+        :root {
+            --black: #08080d;
+            --panel: #12121b;
+            --white: #ffffff;
+            --muted: #aaa9bb;
+            --orange: #ff713d;
+            --purple: #a477ff;
+            --line: rgba(255,255,255,.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body.pilly-home {
+            margin: 0;
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Inter', Arial, sans-serif;
+            overflow-x: hidden;
             isolation: isolate;
         }
 
-        body.promo-home::before {
+        body.pilly-home::before {
             content: "";
             position: fixed;
             inset: -35%;
-            z-index: -1;
+            z-index: -2;
             pointer-events: none;
             background:
-                radial-gradient(ellipse at 15% 25%, rgba(255,105,45,.27), transparent 35%),
-                radial-gradient(ellipse at 85% 20%, rgba(139,92,246,.28), transparent 35%),
-                radial-gradient(ellipse at 55% 85%, rgba(0,180,190,.13), transparent 35%);
-            background-size: 160% 160%;
-            animation: liveColours 18s ease-in-out infinite alternate;
+                radial-gradient(ellipse at 15% 20%, rgba(255,113,61,.20), transparent 34%),
+                radial-gradient(ellipse at 85% 30%, rgba(164,119,255,.22), transparent 36%),
+                radial-gradient(ellipse at 55% 90%, rgba(0,190,200,.10), transparent 35%);
+            animation: atmosphere 20s ease-in-out infinite alternate;
         }
 
-        @keyframes liveColours {
-            0% { transform: translate(-5%, -3%) rotate(0deg); filter: hue-rotate(0deg); }
-            50% { transform: translate(4%, 3%) rotate(8deg); filter: hue-rotate(18deg); }
-            100% { transform: translate(-2%, 5%) rotate(-7deg); filter: hue-rotate(35deg); }
+        @keyframes atmosphere {
+            0% { transform: translate(-3%, -2%) rotate(0deg); filter: hue-rotate(0deg); }
+            50% { transform: translate(3%, 2%) rotate(6deg); filter: hue-rotate(20deg); }
+            100% { transform: translate(-2%, 4%) rotate(-5deg); filter: hue-rotate(38deg); }
         }
 
-        .promo-home *,
-        .promo-home *::before,
-        .promo-home *::after {
-            box-sizing: border-box;
-        }
+        a { color: inherit; text-decoration: none; }
 
-        .promo-home .announcement {
-            background: linear-gradient(90deg, #ff713d, #ff9b50, #b28aff);
-            color: #09090d;
-            font-weight: 900;
-            letter-spacing: 1px;
-        }
-
-        .promo-home .site-header {
-            background: rgba(9,9,13,.94);
-            backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(255,255,255,.13);
-        }
-
-        .promo-home .header-inner {
-            max-width: 1250px;
-        }
-
-        .promo-home .logo {
-            font-size: 21px;
-            font-weight: 900;
-            letter-spacing: .3px;
-        }
-
-        .promo-home .logo span {
-            color: #ff713d;
-        }
-
-        .promo-home nav a {
-            font-weight: 900;
-            font-size: 14px;
-            letter-spacing: .4px;
-        }
-
-        .promo-home .hero {
-            width: min(1250px, 94%);
-            min-height: 440px;
-            margin: 28px auto 38px;
-            padding: clamp(28px, 6vw, 75px);
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,.17);
-            border-radius: 24px;
-            background:
-                linear-gradient(110deg, rgba(10,10,16,.97), rgba(18,13,28,.88)),
-                #111117;
-            box-shadow: 0 25px 80px rgba(0,0,0,.3);
-        }
-
-        .promo-home .hero::after {
-            content: "P";
-            position: absolute;
-            right: 7%;
-            top: 50%;
-            transform: translateY(-50%) rotate(-8deg);
-            font-size: clamp(180px, 32vw, 390px);
-            line-height: 1;
-            font-weight: 1000;
-            color: rgba(255,113,61,.09);
-            text-shadow: 15px 15px 0 rgba(155,117,255,.08);
-            pointer-events: none;
-        }
-
-        .promo-home .hero-content {
-            position: relative;
-            z-index: 1;
-            max-width: 690px;
-        }
-
-        .promo-home .hero-tag {
-            color: #ff956d;
-            font-size: 13px;
+        .pilly-topline {
+            min-height: 31px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 12px;
+            background: linear-gradient(90deg, var(--orange), #ffad68, var(--purple));
+            color: #100d16;
+            text-align: center;
+            font-size: 10px;
             font-weight: 900;
             letter-spacing: 2px;
-            margin: 0 0 15px;
         }
 
-        .promo-home .hero h1 {
-            font-size: clamp(43px, 7vw, 82px);
-            font-weight: 1000;
-            line-height: .99;
-            letter-spacing: -2px;
-            margin: 0 0 20px;
+        .pilly-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(8,8,13,.88);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(18px);
         }
 
-        .promo-home .hero h1 span {
-            background: linear-gradient(90deg, #ff713d, #ffb36e, #ad8aff);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-        }
-
-        .promo-home .hero p:not(.hero-tag) {
-            max-width: 540px;
-            color: #eeeeF5;
-            font-size: 18px;
-            font-weight: 600;
-            line-height: 1.65;
-        }
-
-        .promo-home .hero-actions {
+        .pilly-nav {
+            width: min(1240px, 92%);
+            min-height: 76px;
+            margin: auto;
             display: flex;
-            flex-wrap: wrap;
-            gap: 13px;
-            margin-top: 27px;
-        }
-
-        .promo-home .btn {
-            min-height: 51px;
-            padding: 14px 23px;
-            font-size: 14px;
-            font-weight: 900;
-            letter-spacing: .5px;
-            border-radius: 9px;
-        }
-
-        .promo-home .btn-secondary {
-            background: #8658e9;
-            color: #fff;
-        }
-
-        .promo-home .categories-section {
-            width: min(1160px, 92%);
-            margin: 45px auto;
-        }
-
-        .promo-home .section-heading {
-            text-align: center;
-            margin-bottom: 23px;
-        }
-
-        .promo-home .section-title {
-            color: #fff;
-            font-size: clamp(27px, 4vw, 39px);
-            font-weight: 1000;
-            letter-spacing: -.5px;
-            margin: 0 0 9px;
-        }
-
-        .promo-home .section-subtitle {
-            color: #e0deea;
-            font-size: 16px;
-            font-weight: 600;
-            margin: 0;
-        }
-
-        .promo-home .categories {
-            width: 100%;
-            margin: 0;
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: center;
+            justify-content: space-between;
             gap: 20px;
         }
 
-        .promo-home .category-card {
-            min-height: 245px;
-            padding: 30px;
-            justify-content: center;
-            border: 1px solid rgba(255,255,255,.17);
+        .pilly-logo {
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        .pilly-logo span { color: var(--orange); }
+
+        .pilly-links {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+        }
+
+        .pilly-links a {
+            color: #dedce8;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            transition: color .2s;
+        }
+
+        .pilly-links a:hover { color: var(--orange); }
+
+        .pilly-bag {
+            padding: 11px 16px;
+            border: 1px solid rgba(255,113,61,.6);
+            border-radius: 7px;
+        }
+
+        .pilly-menu {
+            display: none;
+            width: 43px;
+            height: 40px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #171722;
+            color: white;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .pilly-main {
+            width: min(1240px, 92%);
+            margin: auto;
+        }
+
+        /* HERO CAMPAIGN */
+
+        .pilly-hero {
+            position: relative;
+            min-height: 510px;
+            margin: 28px 0 75px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--line);
+            border-radius: 22px;
             background:
-                radial-gradient(circle at 90% 10%, rgba(255,113,61,.25), transparent 48%),
-                rgba(19,19,29,.94);
-            transition: transform .25s ease, border-color .25s ease;
+                linear-gradient(90deg, rgba(8,8,13,.98) 0%, rgba(8,8,13,.88) 44%, rgba(8,8,13,.12) 100%),
+                url("https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1800&q=85") center 52% / cover;
+            box-shadow: 0 30px 90px rgba(0,0,0,.35);
         }
 
-        .promo-home .category-card:nth-child(2) {
-            background:
-                radial-gradient(circle at 90% 10%, rgba(155,117,255,.28), transparent 48%),
-                rgba(19,19,29,.94);
+        .pilly-hero::before {
+            content: "P";
+            position: absolute;
+            right: 5%;
+            top: -65px;
+            font-size: clamp(280px, 42vw, 570px);
+            line-height: 1;
+            font-weight: 900;
+            color: rgba(255,255,255,.07);
+            pointer-events: none;
         }
 
-        .promo-home .category-card:hover {
-            transform: translateY(-5px);
-            border-color: #ff713d;
+        .pilly-hero-content {
+            position: relative;
+            z-index: 2;
+            width: min(680px, 75%);
+            padding: clamp(28px, 6vw, 76px);
         }
 
-        .promo-home .category-card h2 {
-            font-size: 29px;
-            font-weight: 1000;
+        .pilly-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 20px;
+            color: #ffad89;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
         }
 
-        .promo-home .category-card p {
-            font-size: 16px;
-            color: #e5e3ed;
-            font-weight: 600;
+        .pilly-eyebrow::before {
+            content: "";
+            width: 24px;
+            height: 2px;
+            background: var(--orange);
         }
 
-        .promo-home .how-to-shop {
-            width: min(1160px, 92%);
-            margin: 45px auto;
-            padding: 30px;
-            background: rgba(17,17,25,.94);
-            border: 1px solid rgba(255,255,255,.14);
-        }
-
-        .promo-home .steps {
-            grid-template-columns: repeat(3, minmax(0,1fr));
-        }
-
-        .promo-home .step {
-            background: rgba(35,31,48,.85);
-            border-color: rgba(255,255,255,.13);
-        }
-
-        .promo-home .step h3 {
-            font-size: 17px;
-            font-weight: 1000;
-        }
-
-        .promo-home .step p {
-            color: #eeedf4;
-            font-weight: 600;
-            line-height: 1.6;
-        }
-
-        .promo-home .whatsapp-section {
-            width: min(1160px, 92%);
-            background:
-                linear-gradient(110deg, rgba(255,113,61,.15), rgba(139,92,246,.2)),
-                #17131f;
-            border: 1px solid rgba(180,145,255,.5);
-        }
-
-        .promo-home .whatsapp-section h2 {
-            font-weight: 1000;
-        }
-
-        .promo-home .site-footer {
-            background: rgba(5,5,9,.96);
-        }
-
-        .promo-home .site-footer h3 {
+        .pilly-hero h1 {
+            margin: 0;
+            font-size: clamp(48px, 7vw, 91px);
+            line-height: .96;
+            letter-spacing: -5px;
             font-weight: 900;
         }
 
-        @media (max-width: 768px) {
-            .promo-home .hero {
-                min-height: 0;
-                margin: 14px auto 25px;
-                padding: 30px 22px;
-                border-radius: 17px;
+        .pilly-hero h1 span {
+            display: block;
+            background: linear-gradient(90deg, #ff713d, #ffbd83, #b18aff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .pilly-hero-copy {
+            max-width: 430px;
+            margin: 22px 0 27px;
+            color: #e0deea;
+            font-size: 15px;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .pilly-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pilly-button {
+            display: inline-flex;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 22px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: linear-gradient(100deg, var(--orange), #ff995f);
+            color: #160e0b;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .pilly-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(255,113,61,.25);
+        }
+
+        .pilly-button-outline {
+            background: rgba(255,255,255,.06);
+            border-color: rgba(255,255,255,.35);
+            color: white;
+        }
+
+        /* SECTION HEADINGS */
+
+        .pilly-section {
+            margin: 0 0 78px;
+        }
+
+        .pilly-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 23px;
+        }
+
+        .pilly-heading small {
+            display: block;
+            margin-bottom: 9px;
+            color: var(--orange);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 3px;
+        }
+
+        .pilly-heading h2 {
+            margin: 0;
+            font-size: clamp(27px, 4vw, 43px);
+            line-height: 1.08;
+            letter-spacing: -1.5px;
+            font-weight: 900;
+        }
+
+        .pilly-heading p {
+            max-width: 310px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* COLLECTION CARDS */
+
+        .pilly-collections {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 18px;
+        }
+
+        .pilly-collection {
+            position: relative;
+            min-height: 390px;
+            overflow: hidden;
+            display: flex;
+            align-items: end;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            background-color: #18151f;
+            background-position: center;
+            background-size: cover;
+            transition: transform .3s, border-color .3s;
+        }
+
+        .pilly-collection:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,113,61,.7);
+        }
+
+        .pilly-collection.ladies {
+            background-image:
+                linear-gradient(0deg, rgba(8,8,13,.97), rgba(8,8,13,.03) 85%),
+                url("https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1200&q=85");
+        }
+
+        .pilly-collection.men {
+            background-image:
+                linear-gradient(0deg, rgba(8,8,13,.97), rgba(8,8,13,.03) 85%),
+                url("https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?auto=format&fit=crop&w=1000&q=85");
+        }
+
+        .pilly-collection-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 28px;
+        }
+
+        .pilly-collection-tag {
+            color: #ffad89;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .pilly-collection h3 {
+            margin: 9px 0 8px;
+            font-size: clamp(28px, 4vw, 43px);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+        }
+
+        .pilly-collection p {
+            margin: 0 0 19px;
+            color: #dedce8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .pilly-collection .pilly-button {
+            min-height: 42px;
+            padding: 0 17px;
+        }
+
+        /* SERVICE FEATURE CARDS */
+
+        .pilly-features {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .pilly-feature {
+            min-height: 185px;
+            padding: 22px 19px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: linear-gradient(145deg, rgba(29,27,41,.95), rgba(13,13,20,.94));
+            transition: transform .25s, border-color .25s;
+        }
+
+        .pilly-feature:hover {
+            transform: translateY(-5px);
+            border-color: rgba(164,119,255,.65);
+        }
+
+        .pilly-feature-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(255,113,61,.2), rgba(164,119,255,.22));
+            color: #ffab84;
+            font-size: 21px;
+        }
+
+        .pilly-feature h3 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .pilly-feature p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* ORDER JOURNEY */
+
+        .pilly-order-panel {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(23px, 4vw, 42px);
+            border: 1px solid rgba(164,119,255,.27);
+            border-radius: 17px;
+            background:
+                radial-gradient(circle at 95% 5%, rgba(164,119,255,.15), transparent 35%),
+                rgba(17,16,25,.96);
+        }
+
+        .pilly-order-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+            margin-top: 25px;
+        }
+
+        .pilly-order-step {
+            padding: 20px;
+            border-radius: 11px;
+            background: rgba(255,255,255,.045);
+            border: 1px solid rgba(255,255,255,.08);
+        }
+
+        .pilly-order-step span {
+            display: block;
+            margin-bottom: 15px;
+            color: var(--orange);
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .pilly-order-step h3 {
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .pilly-order-step p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* CONTACT STRIP */
+
+        .pilly-contact {
+            display: grid;
+            grid-template-columns: 1.3fr .7fr;
+            gap: 16px;
+            margin-bottom: 75px;
+        }
+
+        .pilly-contact-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 145px;
+            padding: 25px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: linear-gradient(115deg, rgba(255,113,61,.13), rgba(164,119,255,.13));
+        }
+
+        .pilly-contact-card.payment {
+            background: linear-gradient(115deg, rgba(164,119,255,.15), rgba(20,19,31,.95));
+        }
+
+        .pilly-contact-card small {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffad89;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .pilly-contact-card h3 {
+            margin: 0 0 7px;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .pilly-contact-card p {
+            margin: 0;
+            color: #cbc9d7;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .pilly-contact-symbol {
+            flex-shrink: 0;
+            color: rgba(255,255,255,.2);
+            font-size: 44px;
+            font-weight: 900;
+        }
+
+        /* FOOTER */
+
+        .pilly-footer {
+            border-top: 1px solid var(--line);
+            background: rgba(5,5,9,.94);
+        }
+
+        .pilly-footer-inner {
+            width: min(1240px, 92%);
+            margin: auto;
+            padding: 34px 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .pilly-footer strong {
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .pilly-footer strong span { color: var(--orange); }
+
+        .pilly-footer p {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .pilly-footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 19px;
+        }
+
+        .pilly-footer-links a {
+            color: #d5d2df;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .pilly-copyright {
+            width: min(1240px, 92%);
+            margin: auto;
+            padding: 14px 0;
+            border-top: 1px solid rgba(255,255,255,.07);
+            color: #777586;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .pilly-links { gap: 14px; }
+            .pilly-links a { font-size: 9px; }
+            .pilly-features { grid-template-columns: repeat(2, 1fr); }
+            .pilly-hero { min-height: 440px; }
+        }
+
+        @media (max-width: 650px) {
+            .pilly-topline {
+                font-size: 8px;
+                letter-spacing: 1.2px;
             }
 
-            .promo-home .hero::after {
-                right: -4%;
-                top: 20%;
-                font-size: 190px;
-                opacity: .7;
+            .pilly-nav {
+                min-height: 64px;
             }
 
-            .promo-home .hero h1 {
-                font-size: clamp(42px, 11vw, 57px);
-                letter-spacing: -1.5px;
+            .pilly-logo { font-size: 18px; }
+
+            .pilly-menu {
+                display: block;
             }
 
-            .promo-home .hero p:not(.hero-tag) {
-                font-size: 16px;
-                line-height: 1.55;
+            .pilly-links {
+                position: absolute;
+                top: 64px;
+                left: 0;
+                right: 0;
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 10px 4%;
+                background: rgba(8,8,13,.98);
+                border-bottom: 1px solid var(--line);
             }
 
-            .promo-home .hero-actions {
-                gap: 9px;
+            .pilly-links.active { display: flex; }
+
+            .pilly-links a {
+                padding: 15px 10px;
+                border-bottom: 1px solid rgba(255,255,255,.07);
+                font-size: 11px;
             }
 
-            .promo-home .hero-actions .btn {
-                flex: 1 1 135px;
-                padding: 12px 10px;
+            .pilly-bag {
+                border: 0;
+                border-radius: 0;
             }
 
-            .promo-home .categories-section {
-                margin: 28px auto;
+            .pilly-hero {
+                min-height: 430px;
+                margin: 15px 0 48px;
+                border-radius: 14px;
+                background-position: 62% center;
             }
 
-            .promo-home .categories {
+            .pilly-hero::before {
+                right: -15%;
+                top: -5%;
+                font-size: 300px;
+            }
+
+            .pilly-hero-content {
+                width: 100%;
+                padding: 27px 22px;
+            }
+
+            .pilly-hero h1 {
+                font-size: clamp(43px, 12vw, 65px);
+                letter-spacing: -2.5px;
+            }
+
+            .pilly-hero-copy {
+                max-width: 320px;
+                font-size: 13px;
+                line-height: 1.7;
+            }
+
+            .pilly-button {
+                min-height: 44px;
+                padding: 0 15px;
+                font-size: 10px;
+            }
+
+            .pilly-section { margin-bottom: 49px; }
+
+            .pilly-heading {
+                display: block;
+                margin-bottom: 17px;
+            }
+
+            .pilly-heading h2 { font-size: 29px; }
+
+            .pilly-heading p {
+                margin-top: 9px;
+                font-size: 11px;
+            }
+
+            .pilly-collections {
                 grid-template-columns: 1fr;
                 gap: 12px;
             }
 
-            .promo-home .category-card {
-                min-height: 175px;
-                padding: 22px;
+            .pilly-collection {
+                min-height: 270px;
+                border-radius: 13px;
             }
 
-            .promo-home .category-card h2 {
-                font-size: 24px;
+            .pilly-collection-content { padding: 21px; }
+
+            .pilly-collection h3 { font-size: 31px; }
+
+            .pilly-features { gap: 10px; }
+
+            .pilly-feature {
+                min-height: 160px;
+                padding: 16px 14px;
             }
 
-            .promo-home .how-to-shop {
-                margin: 28px auto;
-                padding: 22px 17px;
+            .pilly-feature-icon {
+                width: 37px;
+                height: 37px;
+                margin-bottom: 14px;
             }
 
-            .promo-home .steps {
+            .pilly-feature h3 { font-size: 12px; }
+
+            .pilly-feature p { font-size: 10px; }
+
+            .pilly-order-grid {
                 grid-template-columns: 1fr;
-                gap: 10px;
+                gap: 9px;
+                margin-top: 18px;
             }
 
-            .promo-home .step {
+            .pilly-order-step {
+                display: grid;
+                grid-template-columns: 38px 1fr;
+                column-gap: 12px;
                 padding: 15px;
             }
 
-            .promo-home .whatsapp-section {
-                padding: 24px 16px;
+            .pilly-order-step span {
+                grid-row: span 2;
+                margin: 0;
+                font-size: 21px;
             }
 
-            .promo-home .whatsapp-section h2 {
-                font-size: 23px;
-            }
-        }
+            .pilly-order-step h3 { margin-bottom: 5px; }
 
-        @media (max-width: 380px) {
-            .promo-home .logo {
-                font-size: 16px;
+            .pilly-contact {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 45px;
             }
 
-            .promo-home .hero h1 {
-                font-size: 39px;
+            .pilly-contact-card {
+                min-height: 120px;
+                padding: 19px;
             }
 
-            .promo-home .hero-actions .btn {
-                flex-basis: 100%;
+            .pilly-footer-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 27px 0;
             }
+
+            .pilly-footer-links { gap: 15px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .promo-home::before {
-                animation: none !important;
-            }
-
-            .promo-home *,
-            .promo-home *::before,
-            .promo-home *::after {
-                scroll-behavior: auto !important;
-                transition: none !important;
-            }
+            body.pilly-home::before { animation: none; }
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; }
         }
     </style>
 </head>
 
-<body class="promo-home">
+<body class="pilly-home">
 
-    <div class="announcement">
-        STYLE THAT MOVES WITH YOU — WELCOME TO PILLY'S
+    <div class="pilly-topline">
+        THE NEXT STEP IN YOUR STYLE &nbsp; • &nbsp; PILLY'S ONLINE STORE
     </div>
 
-    <header class="site-header">
-        <div class="header-inner">
-
-            <a href="{{ url_for('home') }}" class="logo">
-                PILLY'S <span>ONLINE STORE</span>
+    <header class="pilly-header">
+        <div class="pilly-nav">
+            <a class="pilly-logo" href="{{ url_for('home') }}">
+                PILLY'S<span>.</span>
             </a>
 
-            <button id="menuToggle" class="menu-toggle"
-                    type="button" aria-label="Open navigation menu"
-                    aria-expanded="false" aria-controls="mainNavigation">
-                <span></span><span></span><span></span>
+            <button class="pilly-menu" id="pillyMenu" type="button"
+                    aria-label="Open menu" aria-expanded="false">
+                ☰
             </button>
 
-            <nav id="mainNavigation" aria-label="Main navigation">
+            <nav class="pilly-links" id="pillyLinks" aria-label="Main navigation">
                 <a href="{{ url_for('home') }}">HOME</a>
                 <a href="{{ url_for('shop', category='Ladies') }}">LADIES</a>
                 <a href="{{ url_for('shop', category='Men') }}">MEN'S WEAR</a>
-                <a href="{{ url_for('cart') }}">SHOPPING BAG</a>
+                <a class="pilly-bag" href="{{ url_for('cart') }}">SHOPPING BAG</a>
                 <a href="{{ url_for('admin_login') }}">ADMIN</a>
             </nav>
-
         </div>
     </header>
 
-    <main>
+    <main class="pilly-main">
 
-        <section class="hero">
-            <div class="hero-content">
-                <p class="hero-tag">STEP INTO SOMETHING DIFFERENT</p>
+        <!-- MAIN CAMPAIGN -->
+        <section class="pilly-hero">
+            <div class="pilly-hero-content">
+                <p class="pilly-eyebrow">A DIFFERENT KIND OF STYLE</p>
 
                 <h1>
-                    YOUR STYLE.<br>
-                    YOUR <span>STATEMENT.</span>
+                    MAKE<br>
+                    YOUR <span>MOVE.</span>
                 </h1>
 
-                <p>
-                    Discover footwear that brings your look together.
-                    Explore stylish collections for ladies and men
-                    and find the pair that matches your personality.
+                <p class="pilly-hero-copy">
+                    Your footwear says something before you do.
+                    Find the pair that makes your presence unforgettable.
                 </p>
 
-                <div class="hero-actions">
-                    <a href="{{ url_for('shop', category='Ladies') }}" class="btn">
-                        SHOP LADIES
+                <div class="pilly-actions">
+                    <a class="pilly-button"
+                       href="{{ url_for('shop', category='Ladies') }}">
+                        EXPLORE LADIES
                     </a>
-                    <a href="{{ url_for('shop', category='Men') }}"
-                       class="btn btn-secondary">
-                        SHOP MEN
+
+                    <a class="pilly-button pilly-button-outline"
+                       href="{{ url_for('shop', category='Men') }}">
+                        EXPLORE MEN
                     </a>
                 </div>
             </div>
         </section>
 
-        <section class="categories-section">
-            <div class="section-heading">
-                <p class="hero-tag">FIND YOUR LOOK</p>
-                <h2 class="section-title">EXPLORE THE COLLECTIONS</h2>
-                <p class="section-subtitle">
-                    Great style starts with the right pair.
-                </p>
+        <!-- COLLECTIONS -->
+        <section class="pilly-section">
+            <div class="pilly-heading">
+                <div>
+                    <small>CURATED FOR YOUR STYLE</small>
+                    <h2>THE COLLECTIONS</h2>
+                </div>
+                <p>Two worlds of style. One destination for your next favourite pair.</p>
             </div>
 
-            <div class="categories">
-                <article class="category-card">
-                    <p class="hero-tag">STYLE. CONFIDENCE. ELEGANCE.</p>
-                    <h2>LADIES' WEAR</h2>
-                    <p>Explore footwear for every mood and occasion.</p>
-                    <a href="{{ url_for('shop', category='Ladies') }}" class="btn">
-                        DISCOVER LADIES
-                    </a>
-                </article>
+            <div class="pilly-collections">
 
-                <article class="category-card">
-                    <p class="hero-tag">SMART. BOLD. TIMELESS.</p>
-                    <h2>MEN'S WEAR</h2>
-                    <p>Find your next favourite pair and own your style.</p>
-                    <a href="{{ url_for('shop', category='Men') }}"
-                       class="btn btn-secondary">
-                        DISCOVER MEN
-                    </a>
-                </article>
-            </div>
-        </section>
+                <a class="pilly-collection ladies"
+                   href="{{ url_for('shop', category='Ladies') }}">
+                    <div class="pilly-collection-content">
+                        <span class="pilly-collection-tag">01 / THE LADIES EDIT</span>
+                        <h3>OWN YOUR<br>ELEGANCE.</h3>
+                        <p>Find the footwear that completes your look.</p>
+                        <span class="pilly-button">DISCOVER LADIES ↗</span>
+                    </div>
+                </a>
 
-        <section class="how-to-shop">
-            <p class="hero-tag">SHOP WITH EASE</p>
-            <h2 class="section-title">HOW TO ORDER</h2>
+                <a class="pilly-collection men"
+                   href="{{ url_for('shop', category='Men') }}">
+                    <div class="pilly-collection-content">
+                        <span class="pilly-collection-tag">02 / THE MEN'S EDIT</span>
+                        <h3>BUILT TO<br>STAND OUT.</h3>
+                        <p>Make every step count.</p>
+                        <span class="pilly-button pilly-button-outline">DISCOVER MEN ↗</span>
+                    </div>
+                </a>
 
-            <div class="steps">
-                <article class="step">
-                    <h3>01 — EXPLORE</h3>
-                    <p>Choose your collection and browse the available footwear.</p>
-                </article>
-
-                <article class="step">
-                    <h3>02 — PLACE YOUR ORDER</h3>
-                    <p>Add your preferred items to your shopping bag and submit your order.</p>
-                </article>
-
-                <article class="step">
-                    <h3>03 — CONFIRM & RECEIVE</h3>
-                    <p>Confirm your order through WhatsApp and arrange payment and delivery.</p>
-                </article>
             </div>
         </section>
 
-        <section class="whatsapp-section">
-            <h2>YOUR NEXT FAVOURITE PAIR IS WAITING.</h2>
-            <p>Need assistance? Talk to PILLY'S ONLINE STORE directly.</p>
+        <!-- CUSTOMER SERVICE FEATURES -->
+        <section class="pilly-section">
+            <div class="pilly-heading">
+                <div>
+                    <small>MORE THAN JUST SHOPPING</small>
+                    <h2>THE PILLY'S EXPERIENCE</h2>
+                </div>
+                <p>A simple, convenient way to shop and get your order moving.</p>
+            </div>
 
-            <a href="{{ whatsapp_url }}" class="btn"
-               target="_blank" rel="noopener">
-                CHAT WITH US ON WHATSAPP
-            </a>
+            <div class="pilly-features">
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">⌕</div>
+                    <h3>EXPLORE</h3>
+                    <p>Browse the collections and choose the footwear you love.</p>
+                </article>
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">▣</div>
+                    <h3>SHOPPING BAG</h3>
+                    <p>Gather your selections and submit your order online.</p>
+                </article>
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">◈</div>
+                    <h3>PERSONAL SUPPORT</h3>
+                    <p>Get assistance and confirm your order directly with us.</p>
+                </article>
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">↗</div>
+                    <h3>DELIVERY ARRANGEMENTS</h3>
+                    <p>Discuss delivery details and arrangements when confirming.</p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- THREE SIMPLE ORDER STEPS -->
+        <section class="pilly-section">
+            <div class="pilly-order-panel">
+                <div class="pilly-heading">
+                    <div>
+                        <small>YOUR ORDER. MADE SIMPLE.</small>
+                        <h2>THREE STEPS TO YOUR PAIR.</h2>
+                    </div>
+                </div>
+
+                <div class="pilly-order-grid">
+                    <article class="pilly-order-step">
+                        <span>01</span>
+                        <h3>CHOOSE YOUR PAIR</h3>
+                        <p>Explore the store and select your preferred footwear.</p>
+                    </article>
+
+                    <article class="pilly-order-step">
+                        <span>02</span>
+                        <h3>SUBMIT YOUR ORDER</h3>
+                        <p>Add your selection to the shopping bag and place your order.</p>
+                    </article>
+
+                    <article class="pilly-order-step">
+                        <span>03</span>
+                        <h3>CONFIRM WITH PILLY'S</h3>
+                        <p>Confirm payment and delivery details with our team.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT AND PAYMENT -->
+        <section class="pilly-contact">
+
+            <article class="pilly-contact-card">
+                <div>
+                    <small>WE'RE ONE MESSAGE AWAY</small>
+                    <h3>LET'S TALK FOOTWEAR.</h3>
+                    <p>Questions about a product or order? Contact our team directly.</p>
+                    <br>
+                    <a class="pilly-button" href="{{ whatsapp_url }}"
+                       target="_blank" rel="noopener">
+                        CHAT ON WHATSAPP ↗
+                    </a>
+                </div>
+                <div class="pilly-contact-symbol">✳</div>
+            </article>
+
+            <article class="pilly-contact-card payment">
+                <div>
+                    <small>PAYMENT INFORMATION</small>
+                    <h3>M-PESA</h3>
+                    <p>Send Money: <strong>0721 857 000</strong></p>
+                    <p>Confirm payment with us when placing your order.</p>
+                </div>
+                <div class="pilly-contact-symbol">KSh</div>
+            </article>
+
         </section>
 
     </main>
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-
+    <footer class="pilly-footer">
+        <div class="pilly-footer-inner">
             <div>
-                <h3>PILLY'S ONLINE STORE</h3>
-                <p>Your style. Your statement. Your perfect step.</p>
+                <strong>PILLY'S<span>.</span> ONLINE STORE</strong>
+                <p>Make your move. Make your statement.</p>
             </div>
 
-            <div>
-                <h3>SHOP COLLECTIONS</h3>
-                <a href="{{ url_for('shop', category='Ladies') }}">Ladies' Wear</a><br>
-                <a href="{{ url_for('shop', category='Men') }}">Men's Wear</a><br>
-                <a href="{{ url_for('cart') }}">Shopping Bag</a>
+            <div class="pilly-footer-links">
+                <a href="{{ url_for('home') }}">HOME</a>
+                <a href="{{ url_for('shop', category='Ladies') }}">LADIES</a>
+                <a href="{{ url_for('shop', category='Men') }}">MEN'S WEAR</a>
+                <a href="{{ url_for('cart') }}">SHOPPING BAG</a>
             </div>
-
-            <div>
-                <h3>CONTACT & PAYMENT</h3>
-                <a href="{{ whatsapp_url }}" target="_blank" rel="noopener">
-                    WhatsApp: 0721 857 000
-                </a>
-                <p>M-PESA Send Money: 0721 857 000</p>
-            </div>
-
         </div>
 
-        <p style="text-align:center; margin-top:25px;">
-            © PILLY'S ONLINE STORE. All rights reserved.
-        </p>
+        <div class="pilly-copyright">
+            © PILLY'S ONLINE STORE. ALL RIGHTS RESERVED.
+        </div>
     </footer>
 
     <script>
-        const menuToggle = document.getElementById("menuToggle");
-        const navigation = document.getElementById("mainNavigation");
+        const menuButton = document.getElementById("pillyMenu");
+        const menuLinks = document.getElementById("pillyLinks");
 
-        if (menuToggle && navigation) {
-            menuToggle.addEventListener("click", function () {
-                const isOpen = navigation.classList.toggle("active");
-                menuToggle.setAttribute("aria-expanded", isOpen);
-                menuToggle.setAttribute(
+        if (menuButton && menuLinks) {
+            menuButton.addEventListener("click", function () {
+                const open = menuLinks.classList.toggle("active");
+                menuButton.setAttribute("aria-expanded", String(open));
+                menuButton.textContent = open ? "×" : "☰";
+                menuButton.setAttribute(
                     "aria-label",
-                    isOpen ? "Close navigation menu" : "Open navigation menu"
+                    open ? "Close menu" : "Open menu"
                 );
             });
 
-            navigation.querySelectorAll("a").forEach(function (link) {
+            menuLinks.querySelectorAll("a").forEach(function (link) {
                 link.addEventListener("click", function () {
-                    navigation.classList.remove("active");
-                    menuToggle.setAttribute("aria-expanded", "false");
+                    menuLinks.classList.remove("active");
+                    menuButton.setAttribute("aria-expanded", "false");
+                    menuButton.textContent = "☰";
                 });
-            });
-
-            document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape") {
-                    navigation.classList.remove("active");
-                    menuToggle.setAttribute("aria-expanded", "false");
-                }
             });
         }
     </script>
