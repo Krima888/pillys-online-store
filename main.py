@@ -1,4 +1,3 @@
-
 import os
 import re
 import json
@@ -16,25 +15,37 @@ from flask import (
 from markupsafe import Markup
 
 
-# ==================================================
-# APPLICATION CONFIGURATION
-# ==================================================
+# ============================================================
+# 1. APPLICATION CONFIGURATION
+# ============================================================
 
-app = Flask(__name__, template_folder="templates", static_folder="static")
+app = Flask(
+    __name__,
+    template_folder="templates",
+    static_folder="static"
+)
 
-app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+app.secret_key = (
+    os.environ.get("SECRET_KEY")
+    or secrets.token_hex(32)
+)
 
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SECURE=os.environ.get(
+        "SESSION_COOKIE_SECURE", "true"
+    ).lower() == "true",
+    PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
     MAX_CONTENT_LENGTH=8 * 1024 * 1024
 )
 
 STORE_NAME = "PILLY'S ONLINE STORE"
 
 WHATSAPP_NUMBER = re.sub(
-    r"\D", "", os.environ.get("WHATSAPP_NUMBER", "254721857000")
+    r"\D",
+    "",
+    os.environ.get("WHATSAPP_NUMBER", "254721857000")
 )
 
 MPESA_NUMBER = "0721857000"
@@ -46,14 +57,23 @@ ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH", "")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "pillys_store.db")
 
+ALLOWED_CATEGORIES = ("Men", "Ladies")
+ALLOWED_ORDER_STATUSES = (
+    "Pending",
+    "Confirmed",
+    "Completed",
+    "Cancelled"
+)
 
-# ==================================================
-# DATABASE
-# ==================================================
+
+# ============================================================
+# 2. DATABASE
+# ============================================================
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH, timeout=20)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
@@ -88,6 +108,52 @@ def init_db():
         )
     """)
 
+    # Safe migrations for older versions of the store database.
+    # Existing products and orders are preserved.
+
+    product_columns = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(products)").fetchall()
+    }
+
+    product_migrations = {
+        "description": "TEXT DEFAULT ''",
+        "price": "REAL NOT NULL DEFAULT 0",
+        "category": "TEXT NOT NULL DEFAULT 'Men'",
+        "sizes": "TEXT DEFAULT ''",
+        "colours": "TEXT DEFAULT ''",
+        "image_url": "TEXT DEFAULT ''",
+        "in_stock": "INTEGER NOT NULL DEFAULT 1",
+        "created_at": "TEXT DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    for column, definition in product_migrations.items():
+        if column not in product_columns:
+            conn.execute(
+                f"ALTER TABLE products ADD COLUMN {column} {definition}"
+            )
+
+    order_columns = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(orders)").fetchall()
+    }
+
+    order_migrations = {
+        "customer_name": "TEXT NOT NULL DEFAULT ''",
+        "phone": "TEXT NOT NULL DEFAULT ''",
+        "address": "TEXT DEFAULT ''",
+        "items": "TEXT NOT NULL DEFAULT '[]'",
+        "total": "REAL NOT NULL DEFAULT 0",
+        "status": "TEXT NOT NULL DEFAULT 'Pending'",
+        "created_at": "TEXT DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    for column, definition in order_migrations.items():
+        if column not in order_columns:
+            conn.execute(
+                f"ALTER TABLE orders ADD COLUMN {column} {definition}"
+            )
+
     conn.commit()
     conn.close()
 
@@ -95,9 +161,9 @@ def init_db():
 init_db()
 
 
-# ==================================================
-# CLOUDINARY IMAGE UPLOAD
-# ==================================================
+# ============================================================
+# 3. CLOUDINARY IMAGE UPLOAD
+# ============================================================
 
 def upload_product_image(file):
     if not file or not file.filename:
@@ -107,7 +173,10 @@ def upload_product_image(file):
     api_key = os.environ.get("CLOUDINARY_API_KEY")
     api_secret = os.environ.get("CLOUDINARY_API_SECRET")
 
-    if not all([cloud_name, api_key, api_secret]):
+    if not all((cloud_name, api_key, api_secret)):
+        app.logger.warning(
+            "Cloudinary is not configured. Product image was not uploaded."
+        )
         return None
 
     try:
@@ -134,12 +203,15 @@ def upload_product_image(file):
         return None
 
 
-# ==================================================
-# HELPERS
-# ==================================================
+# ============================================================
+# 4. GENERAL HELPERS
+# ============================================================
 
 def money(value):
-    return f"KSh {float(value):,.0f}"
+    try:
+        return f"KSh {float(value):,.0f}"
+    except (TypeError, ValueError):
+        return "KSh 0"
 
 
 def esc(value):
@@ -147,14 +219,19 @@ def esc(value):
 
 
 def whatsapp_link(message="Hello, I would like to enquire about your products."):
-    return f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(message)}"
+    return (
+        f"https://wa.me/{WHATSAPP_NUMBER}"
+        f"?text={quote(str(message))}"
+    )
 
 
 def admin_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if not session.get("admin"):
+            flash("Please sign in to access the admin dashboard.")
             return redirect(url_for("admin_login"))
+
         return view(*args, **kwargs)
 
     return wrapped
@@ -162,43 +239,62 @@ def admin_required(view):
 
 def get_product(product_id):
     conn = get_db()
+
     product = conn.execute(
         "SELECT * FROM products WHERE id = ?",
         (product_id,)
     ).fetchone()
+
     conn.close()
     return product
 
 
 def get_cart():
     cart = session.get("cart", [])
-    return cart if isinstance(cart, list) else []
+
+    if not isinstance(cart, list):
+        return []
+
+    return cart
 
 
 def cart_details():
+    """
+    Rebuild the shopping bag using current database information.
+    This prevents old prices or deleted products from being used.
+    """
+
     products = []
     total = 0
-    cleaned = []
+    cleaned_cart = []
 
     conn = get_db()
 
     for item in get_cart():
-        try:
-            product_id = int(item.get("product_id"))
-            quantity = max(1, min(20, int(item.get("quantity", 1))))
-        except (TypeError, ValueError, AttributeError):
+        if not isinstance(item, dict):
             continue
 
+        try:
+            product_id = int(item.get("product_id"))
+            quantity = int(item.get("quantity", 1))
+        except (TypeError, ValueError):
+            continue
+
+        quantity = max(1, min(20, quantity))
+
         product = conn.execute(
-            "SELECT * FROM products WHERE id = ? AND in_stock = 1",
+            """
+            SELECT * FROM products
+            WHERE id = ? AND in_stock = 1
+            """,
             (product_id,)
         ).fetchone()
 
         if not product:
             continue
 
-        size = str(item.get("size", ""))
-        colour = str(item.get("colour", ""))
+        size = str(item.get("size", "")).strip()[:50]
+        colour = str(item.get("colour", "")).strip()[:50]
 
         subtotal = float(product["price"]) * quantity
         total += subtotal
@@ -211,7 +307,7 @@ def cart_details():
             "subtotal": subtotal
         })
 
-        cleaned.append({
+        cleaned_cart.append({
             "product_id": product_id,
             "quantity": quantity,
             "size": size,
@@ -219,7 +315,8 @@ def cart_details():
         })
 
     conn.close()
-    session["cart"] = cleaned
+
+    session["cart"] = cleaned_cart
 
     return products, total
 
@@ -228,18 +325,47 @@ def cart_count():
     count = 0
 
     for item in get_cart():
-        if isinstance(item, dict):
-            try:
-                count += max(0, int(item.get("quantity", 1)))
-            except (TypeError, ValueError):
-                pass
+        if not isinstance(item, dict):
+            continue
+
+        try:
+            count += max(
+                0,
+                min(20, int(item.get("quantity", 1)))
+            )
+        except (TypeError, ValueError):
+            continue
 
     return count
 
 
-# ==================================================
-# SHARED NAVIGATION AND PAGE LAYOUT
-# ==================================================
+def parse_order_items(items_json):
+    try:
+        items = json.loads(items_json or "[]")
+        return items if isinstance(items, list) else []
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return []
+
+
+def product_image_url(product):
+    return (product["image_url"] or "").strip()
+
+
+def safe_product_image(product):
+    image = product_image_url(product)
+
+    if image.startswith(("https://", "http://")):
+        return image
+
+    return (
+        "https://images.unsplash.com/"
+        "photo-1542291026-7eec264c27ff?w=900"
+    )
+
+
+# ============================================================
+# 5. SHARED PAGE LAYOUT AND NAVIGATION
+# ============================================================
 
 def page(title, content):
 
@@ -250,6 +376,7 @@ def page(title, content):
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#09090d">
+
         <meta name="description"
               content="PILLY'S ONLINE STORE — stylish footwear for men and ladies.">
 
@@ -295,6 +422,14 @@ def page(title, content):
                 color: #fff;
                 border: 1px solid #393943;
                 border-radius: 9px;
+                font: inherit;
+            }
+
+            .inner-page input:focus,
+            .inner-page textarea:focus,
+            .inner-page select:focus {
+                outline: 2px solid var(--accent, #ff6b35);
+                outline-offset: 2px;
             }
 
             .inner-page label {
@@ -314,6 +449,7 @@ def page(title, content):
             .inner-page td {
                 padding: 12px;
                 text-align: left;
+                vertical-align: top;
                 border-bottom: 1px solid #333;
             }
 
@@ -322,8 +458,8 @@ def page(title, content):
             }
 
             .inner-page .panel {
-                background: #111117;
-                border: 1px solid #333;
+                background: var(--surface, #111117);
+                border: 1px solid var(--border, #333);
                 border-radius: 14px;
                 padding: 22px;
                 margin: 18px 0;
@@ -356,16 +492,15 @@ def page(title, content):
                 border: 1px solid #8b5cf6;
                 border-radius: 9px;
                 margin: 15px 0;
+                color: #fff;
             }
 
             .inner-page .danger {
-                background: #481d24;
-                color: #fff;
+                color: #ff9b9b;
             }
 
             .inner-page .success {
-                background: #173c2b;
-                color: #fff;
+                color: #8be0ae;
             }
 
             .inner-page .two-col {
@@ -374,13 +509,42 @@ def page(title, content):
                 gap: 20px;
             }
 
+            .inner-page .order-products {
+                min-width: 220px;
+                line-height: 1.7;
+            }
+
+            .inner-page details summary {
+                cursor: pointer;
+                color: #ff895c;
+                font-weight: 800;
+            }
+
+            .inner-page button:disabled {
+                opacity: .6;
+                cursor: not-allowed;
+            }
+
             @media(max-width: 650px) {
+                .inner-page {
+                    padding: 28px 4%;
+                }
+
                 .inner-page .two-col {
                     grid-template-columns: 1fr;
                 }
 
                 .inner-page table {
                     font-size: 12px;
+                }
+
+                .inner-page th,
+                .inner-page td {
+                    padding: 9px 7px;
+                }
+
+                .inner-page .panel {
+                    padding: 16px;
                 }
             }
         </style>
@@ -430,7 +594,9 @@ def page(title, content):
                     </a>
 
                     <button class="theme-trigger"
-                            id="themeOpen" type="button">
+                            id="themeOpen"
+                            type="button"
+                            aria-expanded="false">
                         <span class="nav-icon">✦</span>
                         <span>Themes</span>
                     </button>
@@ -478,7 +644,9 @@ def page(title, content):
 
             <div class="theme-options">
 
-                <button class="theme-choice" data-theme-choice="original" type="button">
+                <button class="theme-choice"
+                        data-theme-choice="original"
+                        type="button">
                     <span class="theme-dots">
                         <i style="background:#ff6b35"></i>
                         <i style="background:#a855f7"></i>
@@ -488,7 +656,9 @@ def page(title, content):
                     <small>Luxury black</small>
                 </button>
 
-                <button class="theme-choice" data-theme-choice="aurora" type="button">
+                <button class="theme-choice"
+                        data-theme-choice="aurora"
+                        type="button">
                     <span class="theme-dots">
                         <i style="background:#35e0a1"></i>
                         <i style="background:#16b8c5"></i>
@@ -498,7 +668,9 @@ def page(title, content):
                     <small>Emerald future</small>
                 </button>
 
-                <button class="theme-choice" data-theme-choice="cyber" type="button">
+                <button class="theme-choice"
+                        data-theme-choice="cyber"
+                        type="button">
                     <span class="theme-dots">
                         <i style="background:#c45cff"></i>
                         <i style="background:#ff4fa3"></i>
@@ -508,7 +680,9 @@ def page(title, content):
                     <small>Neon universe</small>
                 </button>
 
-                <button class="theme-choice" data-theme-choice="arctic" type="button">
+                <button class="theme-choice"
+                        data-theme-choice="ice"
+                        type="button">
                     <span class="theme-dots">
                         <i style="background:#55c9ff"></i>
                         <i style="background:#8b9bff"></i>
@@ -518,7 +692,9 @@ def page(title, content):
                     <small>Ice and midnight</small>
                 </button>
 
-                <button class="theme-choice" data-theme-choice="royal" type="button">
+                <button class="theme-choice"
+                        data-theme-choice="gold"
+                        type="button">
                     <span class="theme-dots">
                         <i style="background:#e6b84d"></i>
                         <i style="background:#f07c43"></i>
@@ -528,7 +704,9 @@ def page(title, content):
                     <small>Premium elegance</small>
                 </button>
 
-                <button class="theme-choice" data-theme-choice="rose" type="button">
+                <button class="theme-choice"
+                        data-theme-choice="rose"
+                        type="button">
                     <span class="theme-dots">
                         <i style="background:#ff6fae"></i>
                         <i style="background:#b28aff"></i>
@@ -577,14 +755,18 @@ def page(title, content):
 
                 <div class="footer-links">
                     <h3>YOUR SHOPPING</h3>
-                    <a href="{{ url_for('cart') }}">Shopping Bag ({{ cart_count }})</a>
+                    <a href="{{ url_for('cart') }}">
+                        Shopping Bag ({{ cart_count }})
+                    </a>
                     <a href="{{ url_for('shop') }}">Browse Products</a>
                     <a href="{{ url_for('admin_login') }}">Admin</a>
                 </div>
 
                 <div class="footer-links">
                     <h3>CONTACT & PAYMENT</h3>
-                    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener">
+                    <a href="{{ whatsapp_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
                         WhatsApp Support
                     </a>
                     <p>
@@ -613,15 +795,15 @@ def page(title, content):
 
             const allowed = [
                 'original', 'aurora', 'cyber',
-                'arctic', 'royal', 'rose'
+                'ice', 'gold', 'rose'
             ];
 
             const colors = {
                 original: '#09090d',
                 aurora: '#061311',
                 cyber: '#100718',
-                arctic: '#071421',
-                royal: '#15110a',
+                ice: '#071421',
+                gold: '#15110a',
                 rose: '#180b16'
             };
 
@@ -634,15 +816,24 @@ def page(title, content):
 
                 try {
                     localStorage.setItem('pillys-store-theme', theme);
-                } catch (error) {}
+                } catch (error) {
+                    // Theme still works for this page if storage is unavailable.
+                }
 
                 choices.forEach(function (choice) {
                     const active = choice.dataset.themeChoice === theme;
+
                     choice.classList.toggle('active', active);
-                    choice.setAttribute('aria-pressed', active ? 'true' : 'false');
+
+                    choice.setAttribute(
+                        'aria-pressed',
+                        active ? 'true' : 'false'
+                    );
                 });
 
-                const meta = document.querySelector('meta[name="theme-color"]');
+                const meta = document.querySelector(
+                    'meta[name="theme-color"]'
+                );
 
                 if (meta) {
                     meta.setAttribute('content', colors[theme]);
@@ -663,14 +854,26 @@ def page(title, content):
                 menu.setAttribute('aria-label', 'Open navigation');
             }
 
+            function closeThemes() {
+                panel.classList.remove('open');
+                open.setAttribute('aria-expanded', 'false');
+            }
+
             menu.addEventListener('click', function () {
                 const expanded = nav.classList.toggle('show');
 
-                menu.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-                menu.setAttribute('aria-label', expanded ? 'Close navigation' : 'Open navigation');
+                menu.setAttribute(
+                    'aria-expanded',
+                    expanded ? 'true' : 'false'
+                );
+
+                menu.setAttribute(
+                    'aria-label',
+                    expanded ? 'Close navigation' : 'Open navigation'
+                );
 
                 if (expanded) {
-                    panel.classList.remove('open');
+                    closeThemes();
                 }
             });
 
@@ -679,13 +882,17 @@ def page(title, content):
             });
 
             open.addEventListener('click', function () {
-                panel.classList.toggle('open');
+                const expanded = panel.classList.toggle('open');
+
+                open.setAttribute(
+                    'aria-expanded',
+                    expanded ? 'true' : 'false'
+                );
+
                 closeMenu();
             });
 
-            close.addEventListener('click', function () {
-                panel.classList.remove('open');
-            });
+            close.addEventListener('click', closeThemes);
 
             choices.forEach(function (choice) {
                 choice.addEventListener('click', function () {
@@ -694,11 +901,17 @@ def page(title, content):
             });
 
             document.addEventListener('click', function (event) {
-                if (!panel.contains(event.target) && !open.contains(event.target)) {
-                    panel.classList.remove('open');
+                if (
+                    !panel.contains(event.target) &&
+                    !open.contains(event.target)
+                ) {
+                    closeThemes();
                 }
 
-                if (!nav.contains(event.target) && !menu.contains(event.target)) {
+                if (
+                    !nav.contains(event.target) &&
+                    !menu.contains(event.target)
+                ) {
                     closeMenu();
                 }
             });
@@ -706,7 +919,7 @@ def page(title, content):
             document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') {
                     closeMenu();
-                    panel.classList.remove('open');
+                    closeThemes();
                 }
             });
         })();
@@ -725,16 +938,21 @@ def page(title, content):
     )
 
 
-# ==================================================
-# HOME PAGE
-# ==================================================
+# ============================================================
+# 6. HOME PAGE
+# ============================================================
 
 @app.route("/")
 def home():
     conn = get_db()
 
     products = conn.execute(
-        "SELECT * FROM products WHERE in_stock = 1 ORDER BY id DESC LIMIT 6"
+        """
+        SELECT * FROM products
+        WHERE in_stock = 1
+        ORDER BY id DESC
+        LIMIT 6
+        """
     ).fetchall()
 
     conn.close()
@@ -747,27 +965,33 @@ def home():
     )
 
 
-# ==================================================
-# SHOP
-# ==================================================
+# ============================================================
+# 7. SHOP AND PRODUCT COLLECTIONS
+# ============================================================
 
 @app.route("/shop")
 def shop():
     category = request.args.get("category", "").strip()
     search = request.args.get("q", "").strip()
 
+    if category not in ALLOWED_CATEGORIES:
+        category = ""
+
     conn = get_db()
 
     sql = "SELECT * FROM products WHERE in_stock = 1"
     params = []
 
-    if category in ("Men", "Ladies"):
+    if category:
         sql += " AND category = ?"
         params.append(category)
 
     if search:
         sql += " AND (name LIKE ? OR description LIKE ?)"
-        params.extend([f"%{search}%", f"%{search}%"])
+        params.extend([
+            f"%{search}%",
+            f"%{search}%"
+        ])
 
     sql += " ORDER BY id DESC"
 
@@ -776,24 +1000,43 @@ def shop():
 
     cards = ""
 
-    for p in products:
-        product_link = url_for("product_detail", product_id=p["id"])
-        image = p["image_url"] or "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700"
+    for product in products:
+        product_link = url_for(
+            "product_detail",
+            product_id=product["id"]
+        )
+
+        image = safe_product_image(product)
 
         cards += f"""
         <article class="product-card">
             <a class="product-image" href="{product_link}">
-                <img src="{esc(image)}" alt="{esc(p['name'])}">
-                <span class="product-tag">{esc(p['category'])}</span>
+                <img
+                    src="{esc(image)}"
+                    alt="{esc(product['name'])}"
+                    loading="lazy"
+                >
+                <span class="product-tag">
+                    {esc(product['category'])}
+                </span>
             </a>
 
             <div class="product-copy">
-                <p class="product-category">{esc(p['category'])} COLLECTION</p>
-                <h3><a href="{product_link}">{esc(p['name'])}</a></h3>
+                <p class="product-category">
+                    {esc(product['category'])} COLLECTION
+                </p>
+
+                <h3>
+                    <a href="{product_link}">
+                        {esc(product['name'])}
+                    </a>
+                </h3>
 
                 <div class="product-bottom">
-                    <strong>{money(p['price'])}</strong>
-                    <a class="text-link" href="{product_link}">View ↗</a>
+                    <strong>{money(product['price'])}</strong>
+                    <a class="text-link" href="{product_link}">
+                        View ↗
+                    </a>
                 </div>
             </div>
         </article>
@@ -803,19 +1046,35 @@ def shop():
         cards = """
         <div class="empty-state">
             <h2>No products found yet.</h2>
-            <p>Check back soon or contact us on WhatsApp.</p>
+            <p>
+                Check back soon or contact us on WhatsApp.
+            </p>
         </div>
         """
 
     content = f"""
     <p class="eyebrow">THE COLLECTION</p>
+
     <h1>{esc(category or "Shop all products")}<em>.</em></h1>
+
     <p>Discover your next favourite pair.</p>
 
-    <form method="get" action="{url_for('shop')}"
+    <form method="get"
+          action="{url_for('shop')}"
           style="max-width:550px;margin-top:25px">
-        <input name="q" placeholder="Search products..." value="{esc(search)}">
-        <button class="btn btn-orange" type="submit">Search products</button>
+
+        {f'<input type="hidden" name="category" value="{esc(category)}">' if category else ''}
+
+        <input
+            name="q"
+            placeholder="Search products..."
+            value="{esc(search)}"
+            aria-label="Search products"
+        >
+
+        <button class="btn btn-orange" type="submit">
+            Search products
+        </button>
     </form>
 
     <div class="product-grid">
@@ -826,9 +1085,9 @@ def shop():
     return page("Shop", content)
 
 
-# ==================================================
-# PRODUCT DETAILS
-# ==================================================
+# ============================================================
+# 8. PRODUCT DETAILS AND WHATSAPP INQUIRY
+# ============================================================
 
 @app.route("/product/<int:product_id>")
 def product_detail(product_id):
@@ -837,18 +1096,30 @@ def product_detail(product_id):
     if not product or not product["in_stock"]:
         abort(404)
 
-    sizes = [x.strip() for x in (product["sizes"] or "").split(",") if x.strip()]
-    colours = [x.strip() for x in (product["colours"] or "").split(",") if x.strip()]
+    sizes = [
+        value.strip()
+        for value in (product["sizes"] or "").split(",")
+        if value.strip()
+    ]
+
+    colours = [
+        value.strip()
+        for value in (product["colours"] or "").split(",")
+        if value.strip()
+    ]
 
     size_options = "".join(
-        f'<option value="{esc(x)}">{esc(x)}</option>' for x in sizes
+        f'<option value="{esc(value)}">{esc(value)}</option>'
+        for value in sizes
     ) or '<option value="">Standard</option>'
 
     colour_options = "".join(
-        f'<option value="{esc(x)}">{esc(x)}</option>' for x in colours
+        f'<option value="{esc(value)}">{esc(value)}</option>'
+        for value in colours
     ) or '<option value="">Standard</option>'
 
-    image_url = (product["image_url"] or "").strip()
+    image_url = product_image_url(product)
+    display_image = safe_product_image(product)
 
     product_url = url_for(
         "product_detail",
@@ -857,65 +1128,89 @@ def product_detail(product_id):
     )
 
     inquiry_message = (
-        "Hello PILLY'S ONLINE STORE! I would like to enquire about this exact product:\n\n"
+        "Hello PILLY'S ONLINE STORE! "
+        "I would like to enquire about this exact product:\n\n"
         f"Product: {product['name']}\n"
         f"Category: {product['category']}\n"
         f"Price: {money(product['price'])}\n"
         f"Product page: {product_url}\n"
-        f"Product image: {image_url if image_url else 'No product image link available'}\n\n"
+        f"Product image: {image_url or 'No product image link available'}\n\n"
         "Please confirm availability and help me with this item."
     )
 
     inquiry_wa_url = whatsapp_link(inquiry_message)
-
-    # IMPORTANT:
-    # This HTML is an f-string, but it contains NO JavaScript.
-    # The JavaScript is appended separately below as a normal string.
 
     content = f"""
     <div class="two-col product-detail-layout">
 
         <div>
             <img
-                src="{esc(image_url or 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900')}"
+                src="{esc(display_image)}"
                 alt="{esc(product['name'])}"
-                style="width:100%;max-height:540px;object-fit:cover;border-radius:10px"
+                style="
+                    width:100%;
+                    max-height:540px;
+                    object-fit:cover;
+                    border-radius:10px
+                "
             >
         </div>
 
         <div>
-            <p class="eyebrow">{esc(product['category'])} COLLECTION</p>
+            <p class="eyebrow">
+                {esc(product['category'])} COLLECTION
+            </p>
+
             <h1>{esc(product['name'])}</h1>
 
-            <h2 style="color:#ff895c">{money(product['price'])}</h2>
+            <h2 style="color:#ff895c">
+                {money(product['price'])}
+            </h2>
+
             <p>{esc(product['description'])}</p>
 
-            <form method="post"
-                  action="{url_for('add_to_cart', product_id=product_id)}"
-                  class="panel">
+            <form
+                method="post"
+                action="{url_for('add_to_cart', product_id=product_id)}"
+                class="panel"
+            >
 
                 <label>Size</label>
-                <select name="size">{size_options}</select>
+                <select name="size">
+                    {size_options}
+                </select>
 
                 <label>Colour</label>
-                <select name="colour">{colour_options}</select>
+                <select name="colour">
+                    {colour_options}
+                </select>
 
                 <label>Quantity</label>
-                <input type="number" name="quantity" min="1" max="20" value="1">
+
+                <input
+                    type="number"
+                    name="quantity"
+                    min="1"
+                    max="20"
+                    value="1"
+                    required
+                >
 
                 <button class="btn btn-orange btn-full" type="submit">
                     ADD TO SHOPPING BAG
                 </button>
+
             </form>
 
             <div class="panel" style="margin-top:15px">
+
                 <h3 style="margin:0 0 8px">
                     Want to ask about this exact item?
                 </h3>
 
                 <p class="muted" style="margin-bottom:14px">
-                    We'll include the product name, price, page and photo link
-                    in your WhatsApp inquiry.
+                    Your WhatsApp inquiry will include the product name,
+                    price, product page and photo link.
                 </p>
 
                 <button
@@ -930,17 +1225,18 @@ def product_detail(product_id):
                 </button>
 
                 <p class="muted" style="margin-top:10px">
-                    On supported phones, you can attach the actual product
-                    photo from the share menu. Otherwise, the message includes
-                    its image link.
+                    If your phone supports photo sharing, you can attach
+                    the product image through its share menu. Otherwise,
+                    the WhatsApp message includes the image link.
                 </p>
+
             </div>
         </div>
     </div>
     """
 
-    # This is deliberately a NORMAL string, not an f-string.
-    # JavaScript braces therefore cannot be mistaken for Python expressions.
+    # Keep JavaScript separate from Python f-strings.
+    # This prevents JavaScript braces from causing Python syntax errors.
 
     product_share_script = """
     <script>
@@ -953,23 +1249,34 @@ def product_detail(product_id):
             const message = button.dataset.message;
             const imageUrl = button.dataset.image;
             const fallbackUrl = button.dataset.fallback;
+
             const originalText = button.textContent;
 
             button.disabled = true;
             button.textContent = 'PREPARING YOUR INQUIRY...';
 
+            let shared = false;
+
             try {
-                if (navigator.share && imageUrl && navigator.canShare) {
-                    const response = await fetch(imageUrl, {mode: 'cors'});
+                if (
+                    navigator.share &&
+                    imageUrl &&
+                    navigator.canShare &&
+                    window.File
+                ) {
+                    const response = await fetch(imageUrl, {
+                        mode: 'cors'
+                    });
 
                     if (!response.ok) {
-                        throw new Error('Image could not be fetched');
+                        throw new Error('Product image unavailable');
                     }
 
                     const blob = await response.blob();
 
                     const extension =
-                        (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+                        (blob.type.split('/')[1] || 'jpg')
+                        .replace('jpeg', 'jpg');
 
                     const photo = new File(
                         [blob],
@@ -985,17 +1292,19 @@ def product_detail(product_id):
 
                     if (navigator.canShare({files: [photo]})) {
                         await navigator.share(shareData);
-                        return;
+                        shared = true;
                     }
                 }
 
-                if (navigator.share) {
-                    await navigator.share({
-                        title: "PILLY'S ONLINE STORE product inquiry",
-                        text: message
-                    });
-                } else {
-                    window.open(fallbackUrl, '_blank', 'noopener');
+                if (!shared) {
+                    if (navigator.share) {
+                        await navigator.share({
+                            title: "PILLY'S ONLINE STORE product inquiry",
+                            text: message
+                        });
+                    } else {
+                        window.location.href = fallbackUrl;
+                    }
                 }
 
             } catch (error) {
@@ -1003,7 +1312,8 @@ def product_detail(product_id):
                     return;
                 }
 
-                window.open(fallbackUrl, '_blank', 'noopener');
+                // The direct WhatsApp link always remains available.
+                window.location.href = fallbackUrl;
 
             } finally {
                 button.disabled = false;
@@ -1019,9 +1329,9 @@ def product_detail(product_id):
     return page(product["name"], content)
 
 
-# ==================================================
-# SHOPPING BAG
-# ==================================================
+# ============================================================
+# 9. ADD PRODUCTS TO SHOPPING BAG
+# ============================================================
 
 @app.route("/add-to-cart/<int:product_id>", methods=["POST"])
 def add_to_cart(product_id):
@@ -1032,31 +1342,58 @@ def add_to_cart(product_id):
         return redirect(url_for("shop"))
 
     try:
-        quantity = max(1, min(20, int(request.form.get("quantity", 1))))
+        quantity = int(request.form.get("quantity", 1))
     except (TypeError, ValueError):
         quantity = 1
 
-    size = (request.form.get("size") or "").strip()
-    colour = (request.form.get("colour") or "").strip()
+    quantity = max(1, min(20, quantity))
+
+    size = (request.form.get("size") or "").strip()[:50]
+    colour = (request.form.get("colour") or "").strip()[:50]
+
+    available_sizes = [
+        value.strip()
+        for value in (product["sizes"] or "").split(",")
+        if value.strip()
+    ]
+
+    available_colours = [
+        value.strip()
+        for value in (product["colours"] or "").split(",")
+        if value.strip()
+    ]
+
+    if available_sizes and size not in available_sizes:
+        flash("Please select a valid product size.")
+        return redirect(url_for("product_detail", product_id=product_id))
+
+    if available_colours and colour not in available_colours:
+        flash("Please select a valid product colour.")
+        return redirect(url_for("product_detail", product_id=product_id))
 
     cart_items = get_cart()
     found = False
 
     for item in cart_items:
+        if not isinstance(item, dict):
+            continue
+
         try:
             same_product = (
                 int(item.get("product_id", 0)) == product_id
                 and item.get("size", "") == size
                 and item.get("colour", "") == colour
             )
-        except (TypeError, ValueError, AttributeError):
+        except (TypeError, ValueError):
             same_product = False
 
         if same_product:
-            item["quantity"] = min(
-                20,
-                int(item.get("quantity", 1)) + quantity
-            )
+            try:
+                old_quantity = int(item.get("quantity", 1))
+            except (TypeError, ValueError):
+                old_quantity = 1
+
+            item["quantity"] = min(20, old_quantity + quantity)
             found = True
             break
 
@@ -1069,38 +1406,60 @@ def add_to_cart(product_id):
         })
 
     session["cart"] = cart_items
-    flash("Product added to your shopping bag.")
+
+    flash("Product added successfully to your shopping bag.")
 
     return redirect(url_for("cart"))
 
 
+# ============================================================
+# 10. SHOPPING BAG
+# ============================================================
+
 @app.route("/cart")
 def cart():
     items, total = cart_details()
+
     rows = ""
 
     for item in items:
-        p = item["product"]
+        product = item["product"]
 
         rows += f"""
         <tr>
             <td>
-                {esc(p['name'])}<br>
+                <strong>{esc(product['name'])}</strong><br>
+
                 <span class="muted">
-                    Size: {esc(item['size'])} |
-                    Colour: {esc(item['colour'])}
+                    Size: {esc(item['size'] or 'Standard')} |
+                    Colour: {esc(item['colour'] or 'Standard')}
                 </span>
             </td>
 
             <td>{item['quantity']}</td>
+
             <td>{money(item['subtotal'])}</td>
 
             <td>
-                <form method="post"
-                      action="{url_for('remove_from_cart', product_id=p['id'])}">
-                    <input type="hidden" name="size" value="{esc(item['size'])}">
-                    <input type="hidden" name="colour" value="{esc(item['colour'])}">
-                    <button class="btn btn-dark" type="submit">Remove</button>
+                <form
+                    method="post"
+                    action="{url_for('remove_from_cart', product_id=product['id'])}"
+                >
+                    <input
+                        type="hidden"
+                        name="size"
+                        value="{esc(item['size'])}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="colour"
+                        value="{esc(item['colour'])}"
+                    >
+
+                    <button class="btn btn-dark" type="submit">
+                        Remove
+                    </button>
                 </form>
             </td>
         </tr>
@@ -1109,7 +1468,9 @@ def cart():
     if not rows:
         rows = """
         <tr>
-            <td colspan="4">Your shopping bag is empty.</td>
+            <td colspan="4">
+                Your shopping bag is empty.
+            </td>
         </tr>
         """
 
@@ -1126,23 +1487,32 @@ def cart():
 
     content = f"""
     <p class="eyebrow">YOUR SELECTION</p>
+
     <h1>Shopping bag<em>.</em></h1>
 
     <div class="panel">
-        <table>
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Qty</th>
-                    <th>Subtotal</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>{rows}</tbody>
-        </table>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {rows}
+                </tbody>
+            </table>
+        </div>
 
         <h2>Total: {money(total)}</h2>
+
         {checkout_button}
+
     </div>
     """
 
@@ -1157,27 +1527,31 @@ def remove_from_cart(product_id):
     remaining = []
 
     for item in get_cart():
+        if not isinstance(item, dict):
+            continue
+
         try:
             matches = (
                 int(item.get("product_id", 0)) == product_id
                 and item.get("size", "") == size
                 and item.get("colour", "") == colour
             )
-        except (TypeError, ValueError, AttributeError):
+        except (TypeError, ValueError):
             matches = False
 
         if not matches:
             remaining.append(item)
 
     session["cart"] = remaining
+
     flash("Product removed from your shopping bag.")
 
     return redirect(url_for("cart"))
 
 
-# ==================================================
-# CHECKOUT AND WHATSAPP ORDER
-# ==================================================
+# ============================================================
+# 11. CHECKOUT AND WHATSAPP ORDER
+# ============================================================
 
 @app.route("/checkout", methods=["GET", "POST"])
 def checkout():
@@ -1196,86 +1570,157 @@ def checkout():
             flash("Please enter your name and phone number.")
             return redirect(url_for("checkout"))
 
+        if len(name) > 100 or len(phone) > 30 or len(address) > 500:
+            flash("Please check your details and try again.")
+            return redirect(url_for("checkout"))
+
+        # Recheck products and prices immediately before creating the order.
+        items, total = cart_details()
+
+        if not items:
+            flash("Your shopping bag is no longer available.")
+            return redirect(url_for("shop"))
+
         order_items = []
         message_lines = []
 
         for item in items:
-            p = item["product"]
+            product = item["product"]
 
             product_url = url_for(
                 "product_detail",
-                product_id=p["id"],
+                product_id=product["id"],
                 _external=True
             )
 
-            image_url = (p["image_url"] or "").strip()
+            image_url = product_image_url(product)
 
             order_items.append({
-                "product_id": p["id"],
-                "name": p["name"],
-                "category": p["category"],
+                "product_id": product["id"],
+                "name": product["name"],
+                "category": product["category"],
                 "quantity": item["quantity"],
                 "size": item["size"],
                 "colour": item["colour"],
-                "price": float(p["price"]),
-                "subtotal": item["subtotal"],
+                "price": float(product["price"]),
+                "subtotal": float(item["subtotal"]),
                 "product_url": product_url,
                 "image_url": image_url
             })
 
             message_lines.append(
-                f"PRODUCT: {p['name']} | Category: {p['category']} | "
-                f"Qty: {item['quantity']} | Size: {item['size'] or 'Not selected'} | "
-                f"Colour: {item['colour'] or 'Not selected'} | "
-                f"Unit price: {money(p['price'])} | Subtotal: {money(item['subtotal'])}\n"
+                f"PRODUCT: {product['name']}\n"
+                f"Category: {product['category']}\n"
+                f"Quantity: {item['quantity']}\n"
+                f"Size: {item['size'] or 'Not selected'}\n"
+                f"Colour: {item['colour'] or 'Not selected'}\n"
+                f"Unit price: {money(product['price'])}\n"
+                f"Subtotal: {money(item['subtotal'])}\n"
                 f"Product page: {product_url}\n"
-                f"Product photo: {image_url if image_url else 'No image link available'}"
+                f"Product photo: {image_url or 'No image link available'}"
             )
 
         conn = get_db()
 
-        cursor = conn.execute("""
-            INSERT INTO orders
-            (customer_name, phone, address, items, total, status)
-            VALUES (?, ?, ?, ?, ?, 'Pending')
-        """, (
-            name,
-            phone,
-            address,
-            json.dumps(order_items),
-            total
-        ))
+        try:
+            cursor = conn.execute(
+                """
+                INSERT INTO orders (
+                    customer_name,
+                    phone,
+                    address,
+                    items,
+                    total,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, 'Pending')
+                """,
+                (
+                    name,
+                    phone,
+                    address,
+                    json.dumps(order_items, ensure_ascii=False),
+                    total
+                )
+            )
 
-        order_id = cursor.lastrowid
+            order_id = cursor.lastrowid
+            conn.commit()
 
-        conn.commit()
-        conn.close()
+        except Exception:
+            conn.rollback()
+            app.logger.exception("Could not save customer order")
+            flash("We could not save your order. Please try again.")
+            return redirect(url_for("checkout"))
 
+        finally:
+            conn.close()
+
+        # Only clear the shopping bag after the order is successfully saved.
         session["cart"] = []
 
         products_text = "\n\n".join(message_lines)
 
         message = (
-            "NEW CUSTOMER ORDER - PILLY'S ONLINE STORE\n"
+            "NEW CUSTOMER ORDER - PILLY'S ONLINE STORE\n\n"
             f"Order number: #{order_id}\n"
             f"Customer name: {name}\n"
             f"Customer phone: {phone}\n"
             f"Delivery location: {address or 'To be confirmed'}\n\n"
-            f"ORDERED PRODUCTS:\n{products_text}\n\n"
-            f"ORDER TOTAL: {money(total)}\n"
+            "ORDERED PRODUCTS:\n\n"
+            f"{products_text}\n\n"
+            f"ORDER TOTAL: {money(total)}\n\n"
             f"Payment method: M-PESA Send Money to {MPESA_NUMBER}\n"
-            "Please confirm this order and advise on delivery arrangements."
+            "Payment is to be confirmed directly with the seller.\n"
+            "Please confirm this order and discuss delivery arrangements."
         )
 
         return redirect(whatsapp_link(message))
 
+    summary_rows = ""
+
+    for item in items:
+        product = item["product"]
+
+        summary_rows += f"""
+        <tr>
+            <td>
+                {esc(product['name'])}<br>
+                <span class="muted">
+                    Size: {esc(item['size'] or 'Standard')} |
+                    Colour: {esc(item['colour'] or 'Standard')}
+                </span>
+            </td>
+
+            <td>{item['quantity']}</td>
+            <td>{money(item['subtotal'])}</td>
+        </tr>
+        """
+
     content = f"""
     <p class="eyebrow">ALMOST THERE</p>
+
     <h1>Complete your order<em>.</em></h1>
 
     <div class="panel">
         <h2>Order summary</h2>
-        <p>{len(items)} product line(s)</p>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {summary_rows}
+                </tbody>
+            </table>
+        </div>
+
         <h2>{money(total)}</h2>
 
         <p class="muted">
@@ -1286,35 +1731,49 @@ def checkout():
         <p class="muted">
             Payment is confirmed directly with the seller.
             Delivery arrangements and fees will also be discussed
-            with the seller.
+            and confirmed with the seller.
         </p>
     </div>
 
     <form method="post" class="panel">
+
         <label>Full name</label>
-        <input name="name" required maxlength="100"
-               placeholder="Your full name">
+        <input
+            name="name"
+            required
+            maxlength="100"
+            placeholder="Your full name"
+        >
 
         <label>Phone number</label>
-        <input name="phone" required maxlength="30"
-               placeholder="07XXXXXXXX">
+        <input
+            name="phone"
+            required
+            maxlength="30"
+            placeholder="07XXXXXXXX"
+        >
 
         <label>Delivery location / address</label>
-        <textarea name="address" rows="3"
-                  placeholder="Where should we deliver?"></textarea>
+        <textarea
+            name="address"
+            rows="3"
+            maxlength="500"
+            placeholder="Where should we deliver?"
+        ></textarea>
 
         <button class="btn btn-orange btn-full" type="submit">
             SUBMIT ORDER & CONTINUE TO WHATSAPP
         </button>
+
     </form>
     """
 
     return page("Checkout", content)
 
 
-# ==================================================
-# ADMIN LOGIN
-# ==================================================
+# ============================================================
+# 12. ADMIN LOGIN
+# ============================================================
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin_login():
@@ -1328,8 +1787,8 @@ def admin_login():
         password = request.form.get("password", "")
 
         username_ok = hmac.compare_digest(
-            username.encode(),
-            ADMIN_USERNAME.encode()
+            username.encode("utf-8"),
+            ADMIN_USERNAME.encode("utf-8")
         )
 
         password_ok = False
@@ -1342,44 +1801,68 @@ def admin_login():
                     ADMIN_PASSWORD_HASH,
                     password
                 )
-            except ValueError:
+            except (ValueError, TypeError):
                 password_ok = False
 
         elif ADMIN_PASSWORD:
             password_ok = hmac.compare_digest(
-                password.encode(),
-                ADMIN_PASSWORD.encode()
+                password.encode("utf-8"),
+                ADMIN_PASSWORD.encode("utf-8")
             )
 
         if username_ok and password_ok:
             session.clear()
             session["admin"] = True
             session.permanent = True
+
             return redirect(url_for("admin_dashboard"))
 
-        error = "Incorrect username or password."
+        if not ADMIN_PASSWORD and not ADMIN_PASSWORD_HASH:
+            error = (
+                "Admin password is not configured. "
+                "Set ADMIN_PASSWORD or ADMIN_PASSWORD_HASH in Render."
+            )
+        else:
+            error = "Incorrect username or password."
 
     content = f"""
     <div style="max-width:480px;margin:auto">
+
         <p class="eyebrow">RESTRICTED ACCESS</p>
+
         <h1>Administrator login<em>.</em></h1>
 
         <div class="panel">
-            <p class="notice">Administrator access only.</p>
+
+            <p class="notice">
+                Administrator access only.
+            </p>
+
             <p class="danger">{esc(error)}</p>
 
             <form method="post">
+
                 <label>Username</label>
-                <input name="username" required autocomplete="username">
+                <input
+                    name="username"
+                    required
+                    autocomplete="username"
+                >
 
                 <label>Password</label>
-                <input type="password" name="password" required
-                       autocomplete="current-password">
+                <input
+                    type="password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                >
 
                 <button class="btn btn-orange btn-full" type="submit">
                     SIGN IN
                 </button>
+
             </form>
+
         </div>
     </div>
     """
@@ -1387,9 +1870,9 @@ def admin_login():
     return page("Admin Login", content)
 
 
-# ==================================================
-# ADMIN DASHBOARD
-# ==================================================
+# ============================================================
+# 13. ADMIN DASHBOARD
+# ============================================================
 
 @app.route("/admin/dashboard")
 @admin_required
@@ -1408,69 +1891,149 @@ def admin_dashboard():
 
     product_rows = ""
 
-    for p in products:
-        stock_text = "In stock" if p["in_stock"] else "Out of stock"
+    for product in products:
+        stock_text = (
+            "In stock"
+            if product["in_stock"]
+            else "Out of stock"
+        )
 
         product_rows += f"""
         <tr>
-            <td>{p['id']}</td>
-            <td>{esc(p['name'])}</td>
-            <td>{esc(p['category'])}</td>
-            <td>{money(p['price'])}</td>
+            <td>{product['id']}</td>
+
+            <td>{esc(product['name'])}</td>
+
+            <td>{esc(product['category'])}</td>
+
+            <td>{money(product['price'])}</td>
+
             <td>{stock_text}</td>
+
             <td>
-                <a class="btn btn-dark"
-                   href="{url_for('edit_product', product_id=p['id'])}">
-                    Edit
-                </a>
+                <div class="admin-actions">
 
-                <form method="post"
-                      action="{url_for('toggle_stock', product_id=p['id'])}"
-                      style="display:inline">
-                    <button class="btn btn-dark" type="submit">
-                        Toggle stock
-                    </button>
-                </form>
+                    <a
+                        class="btn btn-dark"
+                        href="{url_for('edit_product', product_id=product['id'])}"
+                    >
+                        Edit
+                    </a>
 
-                <form method="post"
-                      action="{url_for('delete_product', product_id=p['id'])}"
-                      style="display:inline"
-                      onsubmit="return confirm('Delete this product?')">
-                    <button class="btn danger" type="submit">
-                        Delete
-                    </button>
-                </form>
+                    <form
+                        method="post"
+                        action="{url_for('toggle_stock', product_id=product['id'])}"
+                    >
+                        <button class="btn btn-dark" type="submit">
+                            Toggle stock
+                        </button>
+                    </form>
+
+                    <form
+                        method="post"
+                        action="{url_for('delete_product', product_id=product['id'])}"
+                        onsubmit="return confirm('Delete this product permanently?')"
+                    >
+                        <button class="btn danger" type="submit">
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
             </td>
         </tr>
         """
 
     if not product_rows:
         product_rows = """
-        <tr><td colspan="6">No products have been added yet.</td></tr>
+        <tr>
+            <td colspan="6">
+                No products have been added yet.
+            </td>
+        </tr>
         """
 
     order_rows = ""
 
     for order in orders:
+        order_items = parse_order_items(order["items"])
+
+        order_product_lines = ""
+
+        if order_items:
+            for ordered_product in order_items:
+                order_product_lines += f"""
+                <div style="margin-bottom:12px">
+                    <strong>{esc(ordered_product.get('name', 'Product'))}</strong><br>
+
+                    <span class="muted">
+                        Category: {esc(ordered_product.get('category', ''))}<br>
+                        Quantity: {esc(ordered_product.get('quantity', 1))}<br>
+                        Size: {esc(ordered_product.get('size') or 'Standard')}<br>
+                        Colour: {esc(ordered_product.get('colour') or 'Standard')}<br>
+                        Unit price: {money(ordered_product.get('price', 0))}<br>
+                        Subtotal: {money(ordered_product.get('subtotal', 0))}
+                    </span>
+                </div>
+                """
+
+        else:
+            order_product_lines = (
+                '<span class="muted">No product details recorded.</span>'
+            )
+
         status_options = "".join(
-            f'<option value="{s}" {"selected" if order["status"] == s else ""}>{s}</option>'
-            for s in ["Pending", "Confirmed", "Completed", "Cancelled"]
+            (
+                f'<option value="{status}" '
+                f'{"selected" if order["status"] == status else ""}>'
+                f'{status}</option>'
+            )
+            for status in ALLOWED_ORDER_STATUSES
         )
 
         order_rows += f"""
         <tr>
-            <td>#{order['id']}</td>
             <td>
-                {esc(order['customer_name'])}<br>
-                {esc(order['phone'])}
+                <strong>#{order['id']}</strong><br>
+                <span class="muted">{esc(order['created_at'])}</span>
             </td>
-            <td>{money(order['total'])}</td>
-            <td>{esc(order['status'])}</td>
+
             <td>
-                <form method="post"
-                      action="{url_for('update_order_status', order_id=order['id'])}">
-                    <select name="status">{status_options}</select>
-                    <button class="btn btn-dark" type="submit">Update</button>
+                <strong>{esc(order['customer_name'])}</strong><br>
+                {esc(order['phone'])}<br>
+                <span class="muted">
+                    {esc(order['address'] or 'No delivery address')}
+                </span>
+            </td>
+
+            <td class="order-products">
+                <details>
+                    <summary>
+                        View ordered products ({len(order_items)})
+                    </summary>
+
+                    <div style="padding-top:12px">
+                        {order_product_lines}
+                    </div>
+                </details>
+            </td>
+
+            <td>{money(order['total'])}</td>
+
+            <td>{esc(order['status'])}</td>
+
+            <td>
+                <form
+                    method="post"
+                    action="{url_for('update_order_status', order_id=order['id'])}"
+                >
+                    <select name="status">
+                        {status_options}
+                    </select>
+
+                    <button class="btn btn-dark" type="submit">
+                        Update
+                    </button>
                 </form>
             </td>
         </tr>
@@ -1478,24 +2041,32 @@ def admin_dashboard():
 
     if not order_rows:
         order_rows = """
-        <tr><td colspan="5">No orders received yet.</td></tr>
+        <tr>
+            <td colspan="6">
+                No orders received yet.
+            </td>
+        </tr>
         """
 
     content = f"""
     <p class="eyebrow">STORE CONTROL CENTRE</p>
+
     <h1>Admin dashboard<em>.</em></h1>
 
     <div class="admin-actions">
         <a class="btn btn-orange" href="{url_for('add_product')}">
             + ADD NEW PRODUCT
         </a>
+
         <a class="btn btn-dark" href="{url_for('admin_logout')}">
             LOG OUT
         </a>
     </div>
 
     <div class="panel">
+
         <h2>Products ({len(products)})</h2>
+
         <div style="overflow-x:auto">
             <table>
                 <thead>
@@ -1508,36 +2079,52 @@ def admin_dashboard():
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>{product_rows}</tbody>
+
+                <tbody>
+                    {product_rows}
+                </tbody>
             </table>
         </div>
+
     </div>
 
     <div class="panel">
+
         <h2>Customer orders ({len(orders)})</h2>
+
+        <p class="muted">
+            Open "View ordered products" to see the exact items,
+            sizes, colours and quantities in each order.
+        </p>
+
         <div style="overflow-x:auto">
             <table>
                 <thead>
                     <tr>
                         <th>Order</th>
                         <th>Customer</th>
+                        <th>Products ordered</th>
                         <th>Total</th>
                         <th>Status</th>
                         <th>Manage</th>
                     </tr>
                 </thead>
-                <tbody>{order_rows}</tbody>
+
+                <tbody>
+                    {order_rows}
+                </tbody>
             </table>
         </div>
+
     </div>
     """
 
     return page("Admin Dashboard", content)
 
 
-# ==================================================
-# ADD PRODUCT
-# ==================================================
+# ============================================================
+# 14. ADD PRODUCT
+# ============================================================
 
 @app.route("/admin/products/add", methods=["GET", "POST"])
 @admin_required
@@ -1552,63 +2139,118 @@ def add_product():
         colours = (request.form.get("colours") or "").strip()
         image_url = (request.form.get("image_url") or "").strip()
 
+        image_file = request.files.get("image")
+
         try:
             price = float(request.form.get("price", "0"))
+
             if price <= 0:
                 raise ValueError
+
         except (TypeError, ValueError):
             price = 0
 
-        if category not in ("Men", "Ladies") or not name or price <= 0:
-            error = "Enter a product name, valid price and category."
+        if not name or len(name) > 150:
+            error = "Enter a valid product name."
+
+        elif category not in ALLOWED_CATEGORIES:
+            error = "Choose a valid product category."
+
+        elif price <= 0:
+            error = "Enter a valid product price."
+
+        elif image_url and not image_url.startswith(("https://", "http://")):
+            error = "The product image URL must begin with http:// or https://."
+
         else:
-            uploaded = upload_product_image(request.files.get("image"))
+            uploaded = None
 
-            if uploaded:
-                image_url = uploaded
+            if image_file and image_file.filename:
+                uploaded = upload_product_image(image_file)
 
-            conn = get_db()
+                if not uploaded:
+                    error = (
+                        "The image upload failed. Check your Cloudinary "
+                        "environment variables and try again, or use an image URL."
+                    )
 
-            conn.execute("""
-                INSERT INTO products
-                (name, description, price, category, sizes, colours, image_url, in_stock)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-            """, (
-                name, description, price, category,
-                sizes, colours, image_url
-            ))
+            if not error:
+                if uploaded:
+                    image_url = uploaded
 
-            conn.commit()
-            conn.close()
+                conn = get_db()
 
-            flash("Product added successfully.")
-            return redirect(url_for("admin_dashboard"))
+                conn.execute(
+                    """
+                    INSERT INTO products (
+                        name,
+                        description,
+                        price,
+                        category,
+                        sizes,
+                        colours,
+                        image_url,
+                        in_stock
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+                    """,
+                    (
+                        name,
+                        description,
+                        price,
+                        category,
+                        sizes,
+                        colours,
+                        image_url
+                    )
+                )
+
+                conn.commit()
+                conn.close()
+
+                flash("Product added successfully.")
+                return redirect(url_for("admin_dashboard"))
 
     content = f"""
     <p class="eyebrow">STORE INVENTORY</p>
+
     <h1>Add product<em>.</em></h1>
+
     <p class="danger">{esc(error)}</p>
 
-    <form method="post" enctype="multipart/form-data" class="panel">
+    <form
+        method="post"
+        enctype="multipart/form-data"
+        class="panel"
+    >
+
         <label>Product name</label>
-        <input name="name" required>
+        <input name="name" required maxlength="150">
 
         <label>Description</label>
         <textarea name="description" rows="4"></textarea>
 
         <div class="two-col">
+
             <div>
                 <label>Price (KSh)</label>
-                <input type="number" name="price" min="1" step="1" required>
+                <input
+                    type="number"
+                    name="price"
+                    min="1"
+                    step="1"
+                    required
+                >
             </div>
 
             <div>
                 <label>Category</label>
                 <select name="category">
-                    <option>Men</option>
-                    <option>Ladies</option>
+                    <option value="Men">Men</option>
+                    <option value="Ladies">Ladies</option>
                 </select>
             </div>
+
         </div>
 
         <label>Sizes (separate with commas)</label>
@@ -1618,22 +2260,40 @@ def add_product():
         <input name="colours" placeholder="Black, White, Brown">
 
         <label>Product image URL (optional)</label>
-        <input name="image_url" placeholder="https://...">
+        <input
+            name="image_url"
+            type="url"
+            placeholder="https://..."
+        >
 
-        <label>Or upload a product photo (Cloudinary must be configured)</label>
-        <input type="file" name="image" accept="image/*">
+        <label>
+            Or upload a product photo
+            (Cloudinary must be configured)
+        </label>
 
-        <button class="btn btn-orange" type="submit">SAVE PRODUCT</button>
-        <a class="btn btn-dark" href="{url_for('admin_dashboard')}">CANCEL</a>
+        <input
+            type="file"
+            name="image"
+            accept="image/*"
+        >
+
+        <button class="btn btn-orange" type="submit">
+            SAVE PRODUCT
+        </button>
+
+        <a class="btn btn-dark" href="{url_for('admin_dashboard')}">
+            CANCEL
+        </a>
+
     </form>
     """
 
     return page("Add Product", content)
 
 
-# ==================================================
-# EDIT PRODUCT
-# ==================================================
+# ============================================================
+# 15. EDIT PRODUCT
+# ============================================================
 
 @app.route("/admin/products/<int:product_id>/edit", methods=["GET", "POST"])
 @admin_required
@@ -1653,181 +2313,350 @@ def edit_product(product_id):
         colours = (request.form.get("colours") or "").strip()
         image_url = (request.form.get("image_url") or "").strip()
 
+        image_file = request.files.get("image")
+
         try:
             price = float(request.form.get("price", "0"))
+
             if price <= 0:
                 raise ValueError
+
         except (TypeError, ValueError):
             price = 0
 
-        if not name or price <= 0 or category not in ("Men", "Ladies"):
-            error = "Please enter valid product details."
+        if not name or len(name) > 150:
+            error = "Please enter a valid product name."
+
+        elif price <= 0:
+            error = "Please enter a valid product price."
+
+        elif category not in ALLOWED_CATEGORIES:
+            error = "Please select a valid category."
+
+        elif image_url and not image_url.startswith(("https://", "http://")):
+            error = "The image URL must begin with http:// or https://."
+
         else:
-            uploaded = upload_product_image(request.files.get("image"))
+            uploaded = None
 
-            if uploaded:
-                image_url = uploaded
-            elif not image_url:
-                image_url = product["image_url"]
+            if image_file and image_file.filename:
+                uploaded = upload_product_image(image_file)
 
-            conn = get_db()
+                if not uploaded:
+                    error = (
+                        "The replacement image upload failed. "
+                        "Check Cloudinary settings or try an image URL."
+                    )
 
-            conn.execute("""
-                UPDATE products SET
-                    name=?, description=?, price=?,
-                    category=?, sizes=?, colours=?, image_url=?
-                WHERE id=?
-            """, (
-                name, description, price, category,
-                sizes, colours, image_url, product_id
-            ))
+            if not error:
+                # Keep the old image if no new URL or upload is supplied.
+                if uploaded:
+                    image_url = uploaded
+                elif not image_url:
+                    image_url = product["image_url"] or ""
 
-            conn.commit()
-            conn.close()
+                conn = get_db()
 
-            flash("Product updated.")
-            return redirect(url_for("admin_dashboard"))
+                conn.execute(
+                    """
+                    UPDATE products SET
+                        name = ?,
+                        description = ?,
+                        price = ?,
+                        category = ?,
+                        sizes = ?,
+                        colours = ?,
+                        image_url = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        name,
+                        description,
+                        price,
+                        category,
+                        sizes,
+                        colours,
+                        image_url,
+                        product_id
+                    )
+                )
+
+                conn.commit()
+                conn.close()
+
+                flash("Product updated successfully.")
+                return redirect(url_for("admin_dashboard"))
 
     content = f"""
     <p class="eyebrow">STORE INVENTORY</p>
+
     <h1>Edit product<em>.</em></h1>
+
     <p class="danger">{esc(error)}</p>
 
-    <form method="post" enctype="multipart/form-data" class="panel">
+    <form
+        method="post"
+        enctype="multipart/form-data"
+        class="panel"
+    >
+
         <label>Product name</label>
-        <input name="name" value="{esc(product['name'])}" required>
+
+        <input
+            name="name"
+            value="{esc(product['name'])}"
+            required
+            maxlength="150"
+        >
 
         <label>Description</label>
+
         <textarea name="description" rows="4">{esc(product['description'])}</textarea>
 
         <div class="two-col">
+
             <div>
                 <label>Price (KSh)</label>
-                <input type="number" name="price" min="1" step="1"
-                       value="{product['price']}" required>
+
+                <input
+                    type="number"
+                    name="price"
+                    min="1"
+                    step="1"
+                    value="{product['price']}"
+                    required
+                >
             </div>
 
             <div>
                 <label>Category</label>
+
                 <select name="category">
-                    <option {"selected" if product['category'] == "Men" else ""}>Men</option>
-                    <option {"selected" if product['category'] == "Ladies" else ""}>Ladies</option>
+                    <option value="Men" {"selected" if product['category'] == "Men" else ""}>
+                        Men
+                    </option>
+
+                    <option value="Ladies" {"selected" if product['category'] == "Ladies" else ""}>
+                        Ladies
+                    </option>
                 </select>
             </div>
+
         </div>
 
         <label>Sizes (separate with commas)</label>
-        <input name="sizes" value="{esc(product['sizes'])}">
+
+        <input
+            name="sizes"
+            value="{esc(product['sizes'])}"
+        >
 
         <label>Colours (separate with commas)</label>
-        <input name="colours" value="{esc(product['colours'])}">
+
+        <input
+            name="colours"
+            value="{esc(product['colours'])}"
+        >
 
         <label>Image URL</label>
-        <input name="image_url" value="{esc(product['image_url'])}">
 
-        <label>Upload replacement image (Cloudinary required)</label>
-        <input type="file" name="image" accept="image/*">
+        <input
+            name="image_url"
+            type="url"
+            value="{esc(product['image_url'])}"
+        >
 
-        <button class="btn btn-orange" type="submit">SAVE CHANGES</button>
-        <a class="btn btn-dark" href="{url_for('admin_dashboard')}">CANCEL</a>
+        <label>Upload replacement image</label>
+
+        <input
+            type="file"
+            name="image"
+            accept="image/*"
+        >
+
+        <button class="btn btn-orange" type="submit">
+            SAVE CHANGES
+        </button>
+
+        <a class="btn btn-dark" href="{url_for('admin_dashboard')}">
+            CANCEL
+        </a>
+
     </form>
     """
 
     return page("Edit Product", content)
 
 
-# ==================================================
-# STOCK AND DELETE
-# ==================================================
+# ============================================================
+# 16. STOCK MANAGEMENT
+# ============================================================
 
 @app.route("/admin/products/<int:product_id>/stock", methods=["POST"])
 @admin_required
 def toggle_stock(product_id):
     conn = get_db()
 
-    conn.execute(
-        """UPDATE products
-           SET in_stock = CASE WHEN in_stock=1 THEN 0 ELSE 1 END
-           WHERE id=?""",
+    cursor = conn.execute(
+        """
+        UPDATE products
+        SET in_stock = CASE
+            WHEN in_stock = 1 THEN 0
+            ELSE 1
+        END
+        WHERE id = ?
+        """,
         (product_id,)
     )
 
     conn.commit()
+    changed = cursor.rowcount
     conn.close()
 
-    flash("Product stock status updated.")
+    if changed:
+        flash("Product stock status updated.")
+    else:
+        flash("Product could not be found.")
+
     return redirect(url_for("admin_dashboard"))
 
+
+# ============================================================
+# 17. DELETE PRODUCT
+# ============================================================
 
 @app.route("/admin/products/<int:product_id>/delete", methods=["POST"])
 @admin_required
 def delete_product(product_id):
     conn = get_db()
 
-    conn.execute(
-        "DELETE FROM products WHERE id=?",
+    cursor = conn.execute(
+        "DELETE FROM products WHERE id = ?",
         (product_id,)
     )
 
     conn.commit()
+    deleted = cursor.rowcount
     conn.close()
 
-    flash("Product deleted.")
+    if deleted:
+        flash("Product deleted successfully.")
+    else:
+        flash("Product could not be found.")
+
     return redirect(url_for("admin_dashboard"))
 
 
-# ==================================================
-# ORDER STATUS
-# ==================================================
+# ============================================================
+# 18. UPDATE CUSTOMER ORDER STATUS
+# ============================================================
 
 @app.route("/admin/orders/<int:order_id>/status", methods=["POST"])
 @admin_required
 def update_order_status(order_id):
     status = request.form.get("status")
 
-    allowed = ["Pending", "Confirmed", "Completed", "Cancelled"]
-
-    if status not in allowed:
+    if status not in ALLOWED_ORDER_STATUSES:
         abort(400)
 
     conn = get_db()
 
-    conn.execute(
-        "UPDATE orders SET status=? WHERE id=?",
+    cursor = conn.execute(
+        """
+        UPDATE orders
+        SET status = ?
+        WHERE id = ?
+        """,
         (status, order_id)
     )
 
     conn.commit()
+    changed = cursor.rowcount
     conn.close()
 
-    flash("Order status updated.")
+    if changed:
+        flash("Order status updated successfully.")
+    else:
+        flash("Order could not be found.")
+
     return redirect(url_for("admin_dashboard"))
 
 
-# ==================================================
-# LOGOUT AND HEALTH CHECK
-# ==================================================
+# ============================================================
+# 19. ADMIN LOGOUT
+# ============================================================
 
 @app.route("/admin/logout")
 def admin_logout():
     session.clear()
+    flash("You have been logged out.")
     return redirect(url_for("home"))
 
 
+# ============================================================
+# 20. HEALTH CHECK
+# ============================================================
+
 @app.route("/health")
 def health():
-    return {
-        "status": "ok",
-        "store": "PILLY'S ONLINE STORE"
-    }, 200
+    try:
+        conn = get_db()
+        conn.execute("SELECT 1").fetchone()
+        conn.close()
+
+        return {
+            "status": "ok",
+            "store": STORE_NAME,
+            "database": "connected"
+        }, 200
+
+    except Exception:
+        app.logger.exception("Health check failed")
+
+        return {
+            "status": "error",
+            "store": STORE_NAME,
+            "database": "unavailable"
+        }, 500
 
 
-# ==================================================
-# START APPLICATION
-# ==================================================
+# ============================================================
+# 21. ERROR HANDLERS
+# ============================================================
+
+@app.errorhandler(404)
+def page_not_found(error):
+    if request.path.startswith("/admin") or request.path.startswith("/product/"):
+        return page(
+            "Page Not Found",
+            """
+            <div class="panel">
+                <h1>Page not found.</h1>
+                <p>The page or product you're looking for is unavailable.</p>
+                <a class="btn btn-orange" href="/">RETURN HOME</a>
+            </div>
+            """
+        ), 404
+
+    return page(
+        "Page Not Found",
+        """
+        <div class="panel">
+            <h1>Page not found.</h1>
+            <p>The page you're looking for is unavailable.</p>
+            <a class="btn btn-orange" href="/">RETURN HOME</a>
+        </div>
+        """
+    ), 404
+
+
+# ============================================================
+# 22. START APPLICATION
+# ============================================================
 
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
-        port=int(os.environ.get("PORT", 5000))
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
     )
