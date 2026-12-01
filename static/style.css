@@ -422,10 +422,9 @@ img {
 }
 
 /* Only explicitly opened panels become visible. */
-.theme-panel.open:not([hidden]) {
+.theme-panel:not([hidden]) {
     display: block;
 }
-
 .theme-panel-heading,
 .theme-head {
     display: flex;
