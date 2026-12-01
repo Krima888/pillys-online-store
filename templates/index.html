@@ -4,422 +4,1731 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#09090d">
-    <meta name="description" content="Discover stylish men's and ladies' footwear at PILLY'S ONLINE STORE. Find your next favourite pair.">
+    <meta name="theme-color" content="#08080d">
+    <meta name="description" content="Discover stylish men's and ladies' footwear at PILLY'S ONLINE STORE.">
     <title>PILLY'S ONLINE STORE | Make Your Move</title>
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
-:root{--bg:#09090d;--surface:#111117;--surface2:#191922;--text:#fff;--muted:#b9b9c7;--accent:#ff6b35;--accent2:#a855f7;--line:rgba(255,255,255,.10);--glow:rgba(255,107,53,.20);--header:rgba(9,9,13,.86)}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden;transition:background .5s,color .3s;min-height:100vh}
-body::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,var(--glow),transparent 35%),radial-gradient(ellipse at 85% 70%,rgba(168,85,247,.13),transparent 38%);animation:ambient 14s ease-in-out infinite alternate}
-@keyframes ambient{0%{transform:translate(-2%,-1%) scale(1)}100%{transform:translate(3%,2%) scale(1.12)}}
-a{color:inherit;text-decoration:none}
-button{font:inherit}
-.container{width:min(1180px,92%);margin:auto}
-.site-header{position:sticky;top:0;z-index:100;background:var(--header);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.16)}
-.nav-wrap{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.brand{font-family:'Outfit',sans-serif;font-size:22px;font-weight:900;letter-spacing:-1px;white-space:nowrap;flex-shrink:0}
-.brand span{color:var(--accent)}
-.nav-links{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding:6px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
-.nav-item,.theme-trigger{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 13px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.15px;white-space:nowrap;cursor:pointer;transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease}
-.nav-icon{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;color:var(--accent);background:var(--glow);font-size:14px;line-height:1}
-.nav-item:hover,.theme-trigger:hover{color:var(--text);background:var(--surface2);border-color:var(--line);transform:translateY(-1px)}
-.nav-bag{color:var(--text);background:rgba(255,255,255,.055);border-color:var(--line)}
-.nav-admin{margin-left:3px}
-.nav-admin .nav-icon{color:var(--muted);background:rgba(255,255,255,.07)}
-.nav-actions{display:flex;align-items:center;gap:8px}
-.menu-toggle{display:none;width:46px;height:44px;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);cursor:pointer}
-.menu-toggle span{display:block;width:19px;height:2px;border-radius:3px;background:var(--text);transition:transform .2s ease,opacity .2s ease}
-.menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(7px) rotate(45deg)}
-.menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
-.menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-7px) rotate(-45deg)}
-.theme-panel{position:fixed;z-index:200;top:94px;right:max(4%,calc((100% - 1180px)/2));width:min(355px,92vw);padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 25px 80px rgba(0,0,0,.55);display:none}
-.theme-panel.open{display:block;animation:panelIn .22s ease}
-@keyframes panelIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-.theme-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.theme-head h3{font-family:'Outfit',sans-serif;font-size:20px}
-.theme-close{background:var(--surface2);color:var(--text);border:0;border-radius:9px;width:32px;height:32px;cursor:pointer}
-.theme-subtitle{color:var(--muted);font-size:12px;margin-bottom:18px}
-.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.theme-choice{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:12px 10px;text-align:left;cursor:pointer;transition:.2s}
-.theme-choice:hover,.theme-choice.active{border-color:var(--accent);transform:translateY(-2px)}
-.theme-dots{display:flex;gap:5px;margin-bottom:9px}
-.theme-dots i{display:block;width:18px;height:18px;border-radius:50%}
-.theme-choice strong{display:block;font-size:12px}
-.theme-choice small{color:var(--muted);font-size:10px}
-.hero{min-height:570px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:45px;padding:75px 0}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:22px}
-.eyebrow::before{content:"";width:27px;height:2px;background:var(--accent)}
-.hero h1{font-family:'Outfit',sans-serif;font-size:clamp(48px,7vw,88px);line-height:.99;font-weight:900;letter-spacing:-4px;margin-bottom:23px}
-.hero h1 span{display:block;background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-copy{max-width:480px;color:var(--muted);line-height:1.8;font-size:15px;margin-bottom:30px}
-.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:14px 22px;border-radius:12px;font-size:13px;font-weight:800;border:1px solid var(--line);transition:.25s;cursor:pointer}
-.btn:hover{transform:translateY(-3px)}
-.btn-primary{color:#fff;background:linear-gradient(110deg,var(--accent),var(--accent2));border:0;box-shadow:0 10px 30px var(--glow)}
-.btn-secondary{color:var(--text);background:var(--surface)}
-.hero-visual{min-height:420px;position:relative;border-radius:30px;overflow:hidden;background:linear-gradient(145deg,rgba(255,107,53,.20),rgba(168,85,247,.22)),var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-.hero-visual img{width:100%;height:100%;min-height:420px;position:absolute;inset:0;object-fit:cover;opacity:.76}
-.hero-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),transparent 65%)}
-.hero-stamp{position:absolute;z-index:2;bottom:27px;left:27px}
-.hero-stamp strong{display:block;font-family:'Outfit',sans-serif;font-size:25px}
-.hero-stamp small{color:#ddd;font-size:12px}
-.floating-tag{position:absolute;z-index:3;top:25px;right:25px;padding:11px 15px;border-radius:30px;background:rgba(10,10,15,.8);border:1px solid rgba(255,255,255,.2);font-size:11px;font-weight:800;letter-spacing:1px}
-.section{padding:75px 0}
-.section-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:30px}
-.section-heading h2{font-family:'Outfit',sans-serif;font-size:clamp(30px,4vw,45px);font-weight:800;letter-spacing:-1.5px}
-.section-heading p{color:var(--muted);font-size:13px;margin-top:8px}
-.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.category-card{min-height:390px;position:relative;overflow:hidden;border-radius:24px;border:1px solid var(--line);background:var(--surface2)}
-.category-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.category-card:hover img{transform:scale(1.07)}
-.category-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.02) 75%)}
-.category-content{position:absolute;z-index:2;bottom:27px;left:27px;right:27px}
-.category-content small{color:#ddd;font-size:11px;letter-spacing:2px;font-weight:800}
-.category-content h3{font-family:'Outfit',sans-serif;font-size:35px;margin:7px 0 15px}
-.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.feature-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:23px 19px;transition:.25s}
-.feature-card:hover{transform:translateY(-5px);border-color:var(--accent)}
-.feature-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:var(--glow);color:var(--accent);font-size:20px;margin-bottom:17px}
-.feature-card h3{font-family:'Outfit',sans-serif;font-size:16px;margin-bottom:8px}
-.feature-card p{color:var(--muted);font-size:12px;line-height:1.7}
-.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.step-card{padding:25px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
-.step-number{font-family:'Outfit',sans-serif;font-size:35px;font-weight:900;color:var(--accent);margin-bottom:15px}
-.step-card h3{font-size:17px;margin-bottom:9px}
-.step-card p{color:var(--muted);font-size:13px;line-height:1.7}
-.payment-panel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:25px;padding:35px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(120deg,var(--surface),var(--surface2))}
-.payment-panel h2{font-family:'Outfit',sans-serif;font-size:28px;margin-bottom:10px}
-.payment-panel p{color:var(--muted);font-size:13px;line-height:1.8}
-.payment-number{margin-top:12px;color:var(--accent);font-size:21px;font-weight:900;letter-spacing:1px}
-.contact-panel{text-align:center;padding:55px 25px;border:1px solid var(--line);border-radius:25px;background:radial-gradient(circle at 50% 0%,var(--glow),transparent 65%),var(--surface)}
-.contact-panel h2{font-family:'Outfit',sans-serif;font-size:clamp(30px,5vw,45px);margin-bottom:12px}
-.contact-panel p{color:var(--muted);font-size:14px;margin-bottom:23px}
-footer{margin-top:50px;border-top:1px solid var(--line);background:rgba(0,0,0,.18)}
-.footer-inner{padding:35px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-.footer-inner p{color:var(--muted);font-size:12px}
-.footer-links{display:flex;gap:18px;flex-wrap:wrap}
-.footer-links a{color:var(--muted);font-size:12px;font-weight:700}
-.footer-links a:hover{color:var(--accent)}
-body[data-theme="original"]{--bg:#09090d;--surface:#111117;--surface2:#191922;--text:#fff;--muted:#b9b9c7;--accent:#ff6b35;--accent2:#a855f7;--glow:rgba(255,107,53,.20);--line:rgba(255,255,255,.10);--header:rgba(9,9,13,.86)}
-body[data-theme="aurora"]{--bg:#061311;--surface:#0c211e;--surface2:#12302b;--text:#effffb;--muted:#a9c9c0;--accent:#35e0a1;--accent2:#16b8c5;--glow:rgba(53,224,161,.20);--line:rgba(150,255,220,.13);--header:rgba(6,19,17,.88)}
-body[data-theme="cyber"]{--bg:#100718;--surface:#1b0d27;--surface2:#29133a;--text:#fff5ff;--muted:#c8a9d8;--accent:#c45cff;--accent2:#ff4fa3;--glow:rgba(196,92,255,.22);--line:rgba(235,170,255,.14);--header:rgba(16,7,24,.88)}
-body[data-theme="arctic"]{--bg:#071421;--surface:#102438;--surface2:#18334b;--text:#f0f8ff;--muted:#aec8dc;--accent:#55c9ff;--accent2:#8b9bff;--glow:rgba(85,201,255,.22);--line:rgba(170,220,255,.15);--header:rgba(7,20,33,.88)}
-body[data-theme="royal"]{--bg:#15110a;--surface:#211b10;--surface2:#302719;--text:#fff9e9;--muted:#cfc1a2;--accent:#e6b84d;--accent2:#f07c43;--glow:rgba(230,184,77,.20);--line:rgba(255,220,150,.15);--header:rgba(21,17,10,.88)}
-body[data-theme="rose"]{--bg:#180b16;--surface:#281326;--surface2:#391b35;--text:#fff2fa;--muted:#d6b3ca;--accent:#ff6fae;--accent2:#b28aff;--glow:rgba(255,111,174,.21);--line:rgba(255,190,225,.15);--header:rgba(24,11,22,.88)}
-@media(max-width:1050px){.nav-wrap{min-height:72px}.menu-toggle{display:flex}.nav-links{display:none;position:absolute;top:calc(100% + 9px);left:4%;right:4%;padding:12px;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:0 20px 45px rgba(0,0,0,.48);align-items:stretch;flex-direction:column;gap:5px}.nav-links.show{display:flex;animation:panelIn .2s ease}.nav-item,.theme-trigger{width:100%;justify-content:flex-start;min-height:48px;padding:0 13px;font-size:13px}.nav-admin{margin:5px 0 0;border-top:1px solid var(--line);padding-top:7px}.hero{gap:25px}.feature-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.brand{font-size:19px}.nav-wrap{min-height:66px}.theme-panel{top:76px;right:4%;max-height:calc(100vh - 92px);overflow-y:auto}.hero{grid-template-columns:1fr;padding:55px 0 35px;gap:30px}.hero h1{letter-spacing:-2.5px}.hero-visual,.hero-visual img{min-height:330px}.section{padding:50px 0}.section-heading{align-items:flex-start;flex-direction:column}.category-grid{grid-template-columns:1fr}.category-card{min-height:340px}.feature-grid{grid-template-columns:1fr 1fr}.steps-grid{grid-template-columns:1fr}.payment-panel{grid-template-columns:1fr;padding:25px}.payment-panel .btn{width:100%}.footer-inner{flex-direction:column;align-items:flex-start}}
-@media(max-width:390px){.feature-grid{grid-template-columns:1fr}.hero-buttons .btn{width:100%}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+        :root {
+            --black: #08080d;
+            --panel: #12121b;
+            --white: #ffffff;
+            --muted: #aaa9bb;
+            --orange: #ff713d;
+            --purple: #a477ff;
+            --line: rgba(255,255,255,.13);
+            --glow-one: rgba(255,113,61,.20);
+            --glow-two: rgba(164,119,255,.22);
+            --glow-three: rgba(0,190,200,.10);
+            --header-surface: rgba(8,8,13,.93);
+            --card-surface: rgba(18,18,27,.95);
+            --hero-shade: rgba(8,8,13,.94);
+            --topline-ink: #100d16;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body.pilly-home {
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            isolation: isolate;
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Inter', Arial, sans-serif;
+            transition: background .35s ease, color .35s ease;
+        }
+
+        body.pilly-home::before {
+            content: "";
+            position: fixed;
+            inset: -35%;
+            z-index: -2;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 15% 20%, var(--glow-one), transparent 34%),
+                radial-gradient(ellipse at 85% 30%, var(--glow-two), transparent 36%),
+                radial-gradient(ellipse at 55% 90%, var(--glow-three), transparent 35%);
+            animation: atmosphere 20s ease-in-out infinite alternate;
+            transition: background .4s ease;
+        }
+
+        @keyframes atmosphere {
+            0% {
+                transform: translate(-3%, -2%) rotate(0deg);
+                filter: hue-rotate(0deg);
+            }
+            50% {
+                transform: translate(3%, 2%) rotate(6deg);
+                filter: hue-rotate(20deg);
+            }
+            100% {
+                transform: translate(-2%, 4%) rotate(-5deg);
+                filter: hue-rotate(38deg);
+            }
+        }
+
+        body.pilly-home[data-theme="aurora"] {
+            --black: #06110f;
+            --panel: #0d211d;
+            --white: #f2fffb;
+            --muted: #a5c9bd;
+            --orange: #45e0b1;
+            --purple: #65b8ff;
+            --line: rgba(119,255,218,.19);
+            --glow-one: rgba(39,226,163,.22);
+            --glow-two: rgba(62,164,255,.22);
+            --glow-three: rgba(145,255,203,.12);
+            --header-surface: rgba(6,17,15,.94);
+            --card-surface: rgba(13,33,29,.96);
+            --hero-shade: rgba(6,17,15,.95);
+            --topline-ink: #061713;
+        }
+
+        body.pilly-home[data-theme="cyber"] {
+            --black: #100719;
+            --panel: #21102d;
+            --white: #fff7ff;
+            --muted: #d0b5dc;
+            --orange: #f04dff;
+            --purple: #8b6bff;
+            --line: rgba(236,139,255,.20);
+            --glow-one: rgba(240,77,255,.22);
+            --glow-two: rgba(112,82,255,.25);
+            --glow-three: rgba(255,70,157,.12);
+            --header-surface: rgba(16,7,25,.94);
+            --card-surface: rgba(33,16,45,.96);
+            --hero-shade: rgba(16,7,25,.95);
+            --topline-ink: #19091e;
+        }
+
+        body.pilly-home[data-theme="ice"] {
+            --black: #07111e;
+            --panel: #102238;
+            --white: #f5faff;
+            --muted: #b0c6dc;
+            --orange: #62d5ff;
+            --purple: #8d9cff;
+            --line: rgba(139,207,255,.20);
+            --glow-one: rgba(66,190,255,.20);
+            --glow-two: rgba(128,139,255,.22);
+            --glow-three: rgba(93,239,255,.11);
+            --header-surface: rgba(7,17,30,.94);
+            --card-surface: rgba(16,34,56,.96);
+            --hero-shade: rgba(7,17,30,.95);
+            --topline-ink: #071521;
+        }
+
+        body.pilly-home[data-theme="gold"] {
+            --black: #100e0a;
+            --panel: #211b10;
+            --white: #fffaf0;
+            --muted: #c9bda2;
+            --orange: #e8bd62;
+            --purple: #d99b55;
+            --line: rgba(238,202,126,.20);
+            --glow-one: rgba(224,177,75,.22);
+            --glow-two: rgba(194,128,54,.18);
+            --glow-three: rgba(255,225,153,.10);
+            --header-surface: rgba(16,14,10,.95);
+            --card-surface: rgba(33,27,16,.96);
+            --hero-shade: rgba(16,14,10,.95);
+            --topline-ink: #1b1408;
+        }
+
+        body.pilly-home[data-theme="rose"] {
+            --black: #160b13;
+            --panel: #281522;
+            --white: #fff7fc;
+            --muted: #d5b7c9;
+            --orange: #ff78ad;
+            --purple: #b99aff;
+            --line: rgba(255,163,210,.20);
+            --glow-one: rgba(255,100,169,.21);
+            --glow-two: rgba(169,119,255,.23);
+            --glow-three: rgba(255,186,220,.10);
+            --header-surface: rgba(22,11,19,.95);
+            --card-surface: rgba(40,21,34,.96);
+            --hero-shade: rgba(22,11,19,.95);
+            --topline-ink: #210e1b;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .pilly-topline {
+            min-height: 31px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 12px;
+            background: linear-gradient(90deg, var(--orange), var(--purple));
+            color: var(--topline-ink);
+            text-align: center;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        /* SHARED NAVIGATION */
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--header-surface);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .nav-wrap {
+            position: relative;
+            width: min(1240px, 92%);
+            min-height: 76px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            flex-shrink: 0;
+            color: var(--white);
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        .brand span {
+            color: var(--orange);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        .nav-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--white);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .6px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--orange);
+            background: color-mix(in srgb, var(--orange) 11%, transparent);
+        }
+
+        .nav-bag {
+            border: 1px solid color-mix(in srgb, var(--orange) 65%, transparent);
+            background: color-mix(in srgb, var(--orange) 10%, transparent);
+        }
+
+        .bag-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 19px;
+            height: 19px;
+            margin-left: 6px;
+            padding: 0 5px;
+            border-radius: 20px;
+            background: var(--orange);
+            color: var(--topline-ink);
+            font-size: 9px;
+            font-weight: 900;
+        }
+
+        .theme-trigger {
+            border: 1px solid var(--line);
+            background: color-mix(in srgb, var(--purple) 13%, transparent);
+        }
+
+        .theme-trigger span {
+            margin-right: 6px;
+            color: var(--orange);
+            font-size: 15px;
+        }
+
+        .theme-trigger[aria-expanded="true"] {
+            border-color: var(--orange);
+            background: color-mix(in srgb, var(--orange) 16%, transparent);
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 43px;
+            height: 41px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--panel);
+            color: var(--white);
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        /* THEME STUDIO */
+
+        .theme-panel {
+            position: absolute;
+            z-index: 120;
+            top: calc(100% + 10px);
+            right: 0;
+            width: min(390px, 92vw);
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--card-surface);
+            color: var(--white);
+            box-shadow: 0 22px 70px rgba(0,0,0,.48);
+            backdrop-filter: blur(22px);
+        }
+
+        .theme-panel[hidden] {
+            display: none;
+        }
+
+        .theme-panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .theme-panel-heading strong {
+            display: block;
+            font-size: 12px;
+            letter-spacing: 1.8px;
+        }
+
+        .theme-panel-heading span {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .theme-close {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--white);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .theme-choice {
+            min-width: 0;
+            display: grid;
+            grid-template-columns: 34px 1fr 15px;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 8px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: rgba(255,255,255,.035);
+            color: var(--white);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .theme-choice:hover,
+        .theme-choice[aria-pressed="true"] {
+            border-color: var(--orange);
+            background: color-mix(in srgb, var(--orange) 11%, transparent);
+        }
+
+        .theme-choice strong {
+            display: block;
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        .theme-choice small {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 8px;
+        }
+
+        .theme-dots {
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 9px;
+        }
+
+        .theme-original { background: linear-gradient(135deg,#08080d 0 45%,#ff713d 46% 70%,#a477ff 71%); }
+        .theme-aurora { background: linear-gradient(135deg,#06110f 0 45%,#45e0b1 46% 70%,#65b8ff 71%); }
+        .theme-cyber { background: linear-gradient(135deg,#100719 0 45%,#f04dff 46% 70%,#8b6bff 71%); }
+        .theme-ice { background: linear-gradient(135deg,#07111e 0 45%,#62d5ff 46% 70%,#8d9cff 71%); }
+        .theme-gold { background: linear-gradient(135deg,#100e0a 0 45%,#e8bd62 46% 70%,#d99b55 71%); }
+        .theme-rose { background: linear-gradient(135deg,#160b13 0 45%,#ff78ad 46% 70%,#b99aff 71%); }
+
+        .theme-check {
+            color: var(--orange);
+            font-size: 13px;
+            opacity: 0;
+        }
+
+        .theme-choice[aria-pressed="true"] .theme-check {
+            opacity: 1;
+        }
+
+        .theme-note {
+            margin: 13px 2px 0;
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        /* MAIN CONTENT */
+
+        .pilly-main {
+            width: min(1240px, 92%);
+            margin: auto;
+        }
+
+        .pilly-hero {
+            position: relative;
+            min-height: 510px;
+            margin: 28px 0 75px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background:
+                linear-gradient(90deg, var(--hero-shade) 0%, color-mix(in srgb, var(--hero-shade) 90%, transparent) 44%, transparent 100%),
+                url("https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1800&q=85") center 52% / cover;
+            box-shadow: 0 30px 90px rgba(0,0,0,.35);
+        }
+
+        .pilly-hero::before {
+            content: "P";
+            position: absolute;
+            right: 5%;
+            top: -65px;
+            font-size: clamp(280px, 42vw, 570px);
+            line-height: 1;
+            font-weight: 900;
+            color: rgba(255,255,255,.07);
+            pointer-events: none;
+        }
+
+        .pilly-hero-content {
+            position: relative;
+            z-index: 2;
+            width: min(680px, 75%);
+            padding: clamp(28px, 6vw, 76px);
+        }
+
+        .pilly-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 20px;
+            color: var(--orange);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .pilly-eyebrow::before {
+            content: "";
+            width: 24px;
+            height: 2px;
+            background: var(--orange);
+        }
+
+        .pilly-hero h1 {
+            margin: 0;
+            font-size: clamp(48px, 7vw, 91px);
+            line-height: .96;
+            letter-spacing: -5px;
+            font-weight: 900;
+        }
+
+        .pilly-hero h1 span {
+            display: block;
+            background: linear-gradient(90deg, var(--orange), var(--white), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .pilly-hero-copy {
+            max-width: 430px;
+            margin: 22px 0 27px;
+            color: #e0deea;
+            font-size: 15px;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .pilly-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pilly-button {
+            display: inline-flex;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 22px;
+            border: 1px solid transparent;
+            border-radius: 7px;
+            background: linear-gradient(100deg, var(--orange), var(--purple));
+            color: var(--topline-ink);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            transition: transform .2s, box-shadow .2s;
+            cursor: pointer;
+        }
+
+        .pilly-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px color-mix(in srgb, var(--orange) 28%, transparent);
+        }
+
+        .pilly-button-outline {
+            background: rgba(255,255,255,.06);
+            border-color: rgba(255,255,255,.35);
+            color: white;
+        }
+
+        .pilly-section {
+            margin: 0 0 78px;
+        }
+
+        .pilly-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 23px;
+        }
+
+        .pilly-heading small {
+            display: block;
+            margin-bottom: 9px;
+            color: var(--orange);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 3px;
+        }
+
+        .pilly-heading h2 {
+            margin: 0;
+            font-size: clamp(27px, 4vw, 43px);
+            line-height: 1.08;
+            letter-spacing: -1.5px;
+            font-weight: 900;
+        }
+
+        .pilly-heading p {
+            max-width: 310px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* COLLECTIONS */
+
+        .pilly-collections {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 18px;
+        }
+
+        .pilly-collection {
+            position: relative;
+            min-height: 390px;
+            overflow: hidden;
+            display: flex;
+            align-items: end;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            background-color: #18151f;
+            background-position: center;
+            background-size: cover;
+            transition: transform .3s, border-color .3s;
+        }
+
+        .pilly-collection:hover {
+            transform: translateY(-5px);
+            border-color: var(--orange);
+        }
+
+        .pilly-collection.ladies {
+            background-image:
+                linear-gradient(0deg, rgba(8,8,13,.97), rgba(8,8,13,.03) 85%),
+                url("https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1200&q=85");
+        }
+
+        .pilly-collection.men {
+            background-image:
+                linear-gradient(0deg, rgba(8,8,13,.97), rgba(8,8,13,.03) 85%),
+                url("https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3?auto=format&fit=crop&w=1000&q=85");
+        }
+
+        .pilly-collection-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            padding: 28px;
+        }
+
+        .pilly-collection-tag {
+            color: var(--orange);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .pilly-collection h3 {
+            margin: 9px 0 8px;
+            font-size: clamp(28px, 4vw, 43px);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+        }
+
+        .pilly-collection p {
+            margin: 0 0 19px;
+            color: #dedce8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .pilly-collection .pilly-button {
+            min-height: 42px;
+            padding: 0 17px;
+        }
+
+        /* FEATURE CARDS */
+
+        .pilly-features {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .pilly-feature {
+            min-height: 185px;
+            padding: 22px 19px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: linear-gradient(145deg, var(--card-surface), var(--panel));
+            transition: transform .25s, border-color .25s;
+        }
+
+        .pilly-feature:hover {
+            transform: translateY(-5px);
+            border-color: var(--purple);
+        }
+
+        .pilly-feature-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+            border-radius: 11px;
+            background: linear-gradient(135deg,
+                color-mix(in srgb, var(--orange) 20%, transparent),
+                color-mix(in srgb, var(--purple) 22%, transparent));
+            color: var(--orange);
+            font-size: 21px;
+        }
+
+        .pilly-feature h3 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .pilly-feature p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* HOW TO ORDER */
+
+        .pilly-order-panel {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(23px, 4vw, 42px);
+            border: 1px solid color-mix(in srgb, var(--purple) 35%, transparent);
+            border-radius: 17px;
+            background:
+                radial-gradient(circle at 95% 5%,
+                color-mix(in srgb, var(--purple) 18%, transparent), transparent 35%),
+                var(--card-surface);
+        }
+
+        .pilly-order-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+            margin-top: 25px;
+        }
+
+        .pilly-order-step {
+            padding: 20px;
+            border-radius: 11px;
+            background: rgba(255,255,255,.045);
+            border: 1px solid rgba(255,255,255,.08);
+        }
+
+        .pilly-order-step span {
+            display: block;
+            margin-bottom: 15px;
+            color: var(--orange);
+            font-size: 24px;
+            font-weight: 900;
+        }
+
+        .pilly-order-step h3 {
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .pilly-order-step p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* CONTACT AND PAYMENT */
+
+        .pilly-contact {
+            display: grid;
+            grid-template-columns: 1.3fr .7fr;
+            gap: 16px;
+            margin-bottom: 75px;
+        }
+
+        .pilly-contact-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            min-height: 145px;
+            padding: 25px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: linear-gradient(115deg,
+                color-mix(in srgb, var(--orange) 14%, transparent),
+                color-mix(in srgb, var(--purple) 14%, transparent));
+        }
+
+        .pilly-contact-card.payment {
+            background: linear-gradient(115deg,
+                color-mix(in srgb, var(--purple) 17%, transparent),
+                var(--card-surface));
+        }
+
+        .pilly-contact-card small {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--orange);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .pilly-contact-card h3 {
+            margin: 0 0 7px;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .pilly-contact-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .pilly-contact-symbol {
+            flex-shrink: 0;
+            color: rgba(255,255,255,.2);
+            font-size: 44px;
+            font-weight: 900;
+        }
+
+        /* FOOTER */
+
+        .site-footer {
+            border-top: 1px solid var(--line);
+            background: var(--header-surface);
+        }
+
+        .footer-inner {
+            width: min(1240px, 92%);
+            margin: auto;
+            padding: 34px 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .footer-brand {
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .footer-brand span {
+            color: var(--orange);
+        }
+
+        .footer-inner p {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 19px;
+        }
+
+        .footer-links a {
+            color: var(--white);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .footer-links a:hover {
+            color: var(--orange);
+        }
+
+        .footer-bottom {
+            width: min(1240px, 92%);
+            margin: auto;
+            padding: 14px 0;
+            border-top: 1px solid rgba(255,255,255,.07);
+            color: #777586;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        /* TABLET */
+
+        @media (max-width: 1050px) {
+            .nav-wrap {
+                gap: 10px;
+            }
+
+            .nav-item {
+                padding: 0 8px;
+                font-size: 9px;
+            }
+
+            .pilly-features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 760px) {
+            .pilly-topline {
+                min-height: 29px;
+                font-size: 8px;
+                letter-spacing: 1.2px;
+            }
+
+            .nav-wrap {
+                min-height: 65px;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 65px;
+                left: -4.35%;
+                right: -4.35%;
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 3px;
+                padding: 12px 4%;
+                background: var(--header-surface);
+                border-bottom: 1px solid var(--line);
+                box-shadow: 0 18px 35px rgba(0,0,0,.35);
+            }
+
+            .nav-links.show {
+                display: flex;
+            }
+
+            .nav-item {
+                justify-content: flex-start;
+                width: 100%;
+                min-height: 45px;
+                padding: 0 13px;
+                font-size: 11px;
+                text-align: left;
+            }
+
+            .nav-bag {
+                border: 0;
+                border-radius: 8px;
+            }
+
+            .theme-panel {
+                top: calc(100% + 8px);
+                right: 0;
+                width: min(390px, 92vw);
+            }
+
+            .pilly-hero {
+                min-height: 430px;
+                margin: 15px 0 48px;
+                border-radius: 14px;
+                background-position: 62% center;
+            }
+
+            .pilly-hero::before {
+                right: -15%;
+                top: -5%;
+                font-size: 300px;
+            }
+
+            .pilly-hero-content {
+                width: 100%;
+                padding: 27px 22px;
+            }
+
+            .pilly-hero h1 {
+                font-size: clamp(43px, 12vw, 65px);
+                letter-spacing: -2.5px;
+            }
+
+            .pilly-hero-copy {
+                max-width: 320px;
+                font-size: 13px;
+                line-height: 1.7;
+            }
+
+            .pilly-button {
+                min-height: 44px;
+                padding: 0 15px;
+                font-size: 10px;
+            }
+
+            .pilly-section {
+                margin-bottom: 49px;
+            }
+
+            .pilly-heading {
+                display: block;
+                margin-bottom: 17px;
+            }
+
+            .pilly-heading h2 {
+                font-size: 29px;
+            }
+
+            .pilly-heading p {
+                margin-top: 9px;
+                font-size: 11px;
+            }
+
+            .pilly-collections {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .pilly-collection {
+                min-height: 270px;
+                border-radius: 13px;
+            }
+
+            .pilly-collection-content {
+                padding: 21px;
+            }
+
+            .pilly-collection h3 {
+                font-size: 31px;
+            }
+
+            .pilly-features {
+                gap: 10px;
+            }
+
+            .pilly-feature {
+                min-height: 160px;
+                padding: 16px 14px;
+            }
+
+            .pilly-feature-icon {
+                width: 37px;
+                height: 37px;
+                margin-bottom: 14px;
+            }
+
+            .pilly-feature h3 {
+                font-size: 12px;
+            }
+
+            .pilly-feature p {
+                font-size: 10px;
+            }
+
+            .pilly-order-grid {
+                grid-template-columns: 1fr;
+                gap: 9px;
+                margin-top: 18px;
+            }
+
+            .pilly-order-step {
+                display: grid;
+                grid-template-columns: 38px 1fr;
+                column-gap: 12px;
+                padding: 15px;
+            }
+
+            .pilly-order-step span {
+                grid-row: span 2;
+                margin: 0;
+                font-size: 21px;
+            }
+
+            .pilly-order-step h3 {
+                margin-bottom: 5px;
+            }
+
+            .pilly-contact {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 45px;
+            }
+
+            .pilly-contact-card {
+                min-height: 120px;
+                padding: 19px;
+            }
+
+            .footer-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 27px 0;
+            }
+
+            .footer-links {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .pilly-features {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .pilly-feature {
+                padding: 14px 11px;
+            }
+
+            .theme-options {
+                gap: 6px;
+            }
+
+            .theme-choice {
+                grid-template-columns: 28px 1fr 12px;
+                gap: 6px;
+                padding: 8px 5px;
+            }
+
+            .theme-dots {
+                width: 27px;
+                height: 27px;
+            }
+
+            .pilly-contact-symbol {
+                font-size: 32px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.pilly-home::before {
+                animation: none;
+            }
+
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
+        }
     </style>
 </head>
 
-<body data-theme="original">
+<body class="pilly-home">
 
-<header class="site-header">
-    <div class="container nav-wrap">
-        <a class="brand" href="{{ url_for('home') }}">PILLY'S <span>ONLINE STORE</span></a>
-
-        <nav class="nav-links" id="mainNav" aria-label="Main navigation">
-            <a class="nav-item" href="{{ url_for('shop', category='Ladies') }}"><span class="nav-icon">♀</span><span>Ladies</span></a>
-            <a class="nav-item" href="{{ url_for('shop', category='Men') }}"><span class="nav-icon">♂</span><span>Men's Wear</span></a>
-            <a class="nav-item nav-bag" href="{{ url_for('cart') }}"><span class="nav-icon">▢</span><span>Shopping Bag</span></a>
-            <button class="theme-trigger" id="themeOpen" type="button"><span class="nav-icon">✦</span><span>Themes</span></button>
-            <a class="nav-item nav-admin" href="{{ url_for('admin_login') }}"><span class="nav-icon">⌑</span><span>Admin</span></a>
-        </nav>
-
-        <div class="nav-actions">
-            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
-        </div>
+    <div class="pilly-topline">
+        THE NEXT STEP IN YOUR STYLE &nbsp; • &nbsp; PILLY'S ONLINE STORE
     </div>
-</header>
 
-<aside class="theme-panel" id="themePanel" aria-label="Theme studio">
-    <div class="theme-head">
-        <h3>✦ THEME STUDIO</h3>
-        <button class="theme-close" id="themeClose" type="button" aria-label="Close themes">✕</button>
-    </div>
-    <p class="theme-subtitle">Choose the atmosphere that expresses your style.</p>
+    <!-- MAIN NAVIGATION -->
+    <header class="site-header">
+        <div class="nav-wrap">
 
-    <div class="theme-options">
-        <button class="theme-choice active" data-theme-choice="original" type="button">
-            <span class="theme-dots"><i style="background:#ff6b35"></i><i style="background:#a855f7"></i><i style="background:#09090d"></i></span>
-            <strong>Original Pilly's</strong><small>Luxury black</small>
-        </button>
-        <button class="theme-choice" data-theme-choice="aurora" type="button">
-            <span class="theme-dots"><i style="background:#35e0a1"></i><i style="background:#16b8c5"></i><i style="background:#061311"></i></span>
-            <strong>Aurora Glow</strong><small>Emerald future</small>
-        </button>
-        <button class="theme-choice" data-theme-choice="cyber" type="button">
-            <span class="theme-dots"><i style="background:#c45cff"></i><i style="background:#ff4fa3"></i><i style="background:#100718"></i></span>
-            <strong>Cyber Purple</strong><small>Neon universe</small>
-        </button>
-        <button class="theme-choice" data-theme-choice="arctic" type="button">
-            <span class="theme-dots"><i style="background:#55c9ff"></i><i style="background:#8b9bff"></i><i style="background:#071421"></i></span>
-            <strong>Arctic Future</strong><small>Ice and midnight</small>
-        </button>
-        <button class="theme-choice" data-theme-choice="royal" type="button">
-            <span class="theme-dots"><i style="background:#e6b84d"></i><i style="background:#f07c43"></i><i style="background:#15110a"></i></span>
-            <strong>Royal Gold</strong><small>Premium elegance</small>
-        </button>
-        <button class="theme-choice" data-theme-choice="rose" type="button">
-            <span class="theme-dots"><i style="background:#ff6fae"></i><i style="background:#b28aff"></i><i style="background:#180b16"></i></span>
-            <strong>Cosmic Rose</strong><small>Artistic dream</small>
-        </button>
-    </div>
-</aside>
-
-<main>
-    <section class="container hero">
-        <div>
-            <div class="eyebrow">Style begins with every step</div>
-            <h1>MAKE YOUR <span>MOVE.</span></h1>
-            <p class="hero-copy">
-                Step into confidence. Discover stylish footwear for men and ladies,
-                explore fresh looks and find the pair that speaks your style.
-                Your next favourite pair starts here.
-            </p>
-            <div class="hero-buttons">
-                <a class="btn btn-primary" href="{{ url_for('shop', category='Ladies') }}">Explore Ladies →</a>
-                <a class="btn btn-secondary" href="{{ url_for('shop', category='Men') }}">Shop Men's Wear</a>
-            </div>
-        </div>
-
-        <div class="hero-visual">
-            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1100&q=85" alt="Featured stylish sneaker">
-            <div class="floating-tag">FASHION • CONFIDENCE • STYLE</div>
-            <div class="hero-stamp">
-                <strong>OWN YOUR STYLE.</strong>
-                <small>Every step tells a story.</small>
-            </div>
-        </div>
-    </section>
-
-    <section class="container section" id="collections">
-        <div class="section-heading">
-            <div>
-                <div class="eyebrow">Discover your collection</div>
-                <h2>Find Your Perfect Pair.</h2>
-                <p>Different styles. One destination. Your choice.</p>
-            </div>
-        </div>
-
-        <div class="category-grid">
-            <a class="category-card" href="{{ url_for('shop', category='Ladies') }}">
-                <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1000&q=85" alt="Ladies footwear collection">
-                <div class="category-content">
-                    <small>CONFIDENCE IN EVERY STEP</small>
-                    <h3>Ladies Collection</h3>
-                    <span class="btn btn-primary">Explore Collection →</span>
-                </div>
+            <a class="brand" href="{{ url_for('home') }}">
+                PILLY'S<span>.</span>
             </a>
 
-            <a class="category-card" href="{{ url_for('shop', category='Men') }}">
-                <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=1000&q=85" alt="Men's footwear collection">
-                <div class="category-content">
-                    <small>BUILT FOR YOUR PRESENCE</small>
-                    <h3>Men's Collection</h3>
-                    <span class="btn btn-primary">Explore Collection →</span>
+            <button class="menu-toggle" id="menuToggle"
+                    type="button" aria-label="Open navigation"
+                    aria-expanded="false" aria-controls="mainNav">
+                ☰
+            </button>
+
+            <nav class="nav-links" id="mainNav" aria-label="Main navigation">
+
+                <a class="nav-item active" href="{{ url_for('home') }}">
+                    HOME
+                </a>
+
+                <a class="nav-item" href="{{ url_for('shop', category='Ladies') }}">
+                    LADIES
+                </a>
+
+                <a class="nav-item" href="{{ url_for('shop', category='Men') }}">
+                    MEN'S WEAR
+                </a>
+
+                <a class="nav-item nav-bag" href="{{ url_for('cart') }}">
+                    SHOPPING BAG
+                    <span class="bag-count">{{ cart_count|default(0) }}</span>
+                </a>
+
+                <button class="nav-item theme-trigger" id="themeOpen"
+                        type="button" aria-expanded="false"
+                        aria-controls="themePanel">
+                    <span aria-hidden="true">✦</span> THEMES
+                </button>
+
+                <a class="nav-item" href="{{ url_for('admin_login') }}">
+                    ADMIN
+                </a>
+
+            </nav>
+
+            <!-- THEME STUDIO -->
+            <section class="theme-panel" id="themePanel"
+                     aria-label="Choose your store theme" hidden>
+
+                <div class="theme-panel-heading">
+                    <div>
+                        <strong>THEME STUDIO</strong>
+                        <span>Choose your atmosphere</span>
+                    </div>
+
+                    <button class="theme-close" id="themeClose"
+                            type="button" aria-label="Close theme studio">
+                        ×
+                    </button>
                 </div>
-            </a>
-        </div>
-    </section>
 
-    <section class="container section">
-        <div class="section-heading">
-            <div>
-                <div class="eyebrow">The Pilly's experience</div>
-                <h2>More Than Just Shopping.</h2>
-                <p>A simple, convenient way to find and order your favourite footwear.</p>
+                <div class="theme-options">
+
+                    <button class="theme-choice" type="button"
+                            data-theme-choice="original" aria-pressed="true">
+                        <span class="theme-dots theme-original"></span>
+                        <span>
+                            <strong>Original Pilly's</strong>
+                            <small>Black · Orange · Purple</small>
+                        </span>
+                        <span class="theme-check">✓</span>
+                    </button>
+
+                    <button class="theme-choice" type="button"
+                            data-theme-choice="aurora" aria-pressed="false">
+                        <span class="theme-dots theme-aurora"></span>
+                        <span>
+                            <strong>Aurora Glow</strong>
+                            <small>Emerald · Teal · Night</small>
+                        </span>
+                        <span class="theme-check">✓</span>
+                    </button>
+
+                    <button class="theme-choice" type="button"
+                            data-theme-choice="cyber" aria-pressed="false">
+                        <span class="theme-dots theme-cyber"></span>
+                        <span>
+                            <strong>Cyber Purple</strong>
+                            <small>Violet · Electric Pink</small>
+                        </span>
+                        <span class="theme-check">✓</span>
+                    </button>
+
+                    <button class="theme-choice" type="button"
+                            data-theme-choice="ice" aria-pressed="false">
+                        <span class="theme-dots theme-ice"></span>
+                        <span>
+                            <strong>Arctic Future</strong>
+                            <small>Ice Blue · Deep Navy</small>
+                        </span>
+                        <span class="theme-check">✓</span>
+                    </button>
+
+                    <button class="theme-choice" type="button"
+                            data-theme-choice="gold" aria-pressed="false">
+                        <span class="theme-dots theme-gold"></span>
+                        <span>
+                            <strong>Royal Gold</strong>
+                            <small>Gold · Charcoal</small>
+                        </span>
+                        <span class="theme-check">✓</span>
+                    </button>
+
+                    <button class="theme-choice" type="button"
+                            data-theme-choice="rose" aria-pressed="false">
+                        <span class="theme-dots theme-rose"></span>
+                        <span>
+                            <strong>Cosmic Rose</strong>
+                            <small>Rose · Lavender</small>
+                        </span>
+                        <span class="theme-check">✓</span>
+                    </button>
+
+                </div>
+
+                <p class="theme-note">
+                    Your theme choice is saved on this device.
+                </p>
+            </section>
+
+        </div>
+    </header>
+
+    <main class="pilly-main">
+
+        <!-- MAIN ADVERTISING CAMPAIGN -->
+        <section class="pilly-hero">
+            <div class="pilly-hero-content">
+
+                <p class="pilly-eyebrow">
+                    A DIFFERENT KIND OF STYLE
+                </p>
+
+                <h1>
+                    MAKE<br>
+                    YOUR <span>MOVE.</span>
+                </h1>
+
+                <p class="pilly-hero-copy">
+                    Your footwear says something before you do.
+                    Find the pair that makes your presence unforgettable.
+                </p>
+
+                <div class="pilly-actions">
+                    <a class="pilly-button"
+                       href="{{ url_for('shop', category='Ladies') }}">
+                        EXPLORE LADIES
+                    </a>
+
+                    <a class="pilly-button pilly-button-outline"
+                       href="{{ url_for('shop', category='Men') }}">
+                        EXPLORE MEN
+                    </a>
+                </div>
+
             </div>
-        </div>
+        </section>
 
-        <div class="feature-grid">
-            <article class="feature-card">
-                <div class="feature-icon">✦</div>
-                <h3>Discover Style</h3>
-                <p>Explore our men's and ladies' collections and find styles that match your personality.</p>
-            </article>
-            <article class="feature-card">
-                <div class="feature-icon">▣</div>
-                <h3>Easy Shopping</h3>
-                <p>Browse available products, view details and add your selections to your shopping bag.</p>
-            </article>
-            <article class="feature-card">
-                <div class="feature-icon">☏</div>
-                <h3>Personal Support</h3>
-                <p>Connect with us on WhatsApp for assistance with your order and product questions.</p>
-            </article>
-            <article class="feature-card">
-                <div class="feature-icon">➜</div>
-                <h3>Delivery Arrangements</h3>
-                <p>Delivery arrangements are discussed and confirmed directly with the seller.</p>
-            </article>
-        </div>
-    </section>
+        <!-- LADIES AND MEN'S COLLECTIONS -->
+        <section class="pilly-section">
 
-    <section class="container section">
-        <div class="section-heading">
-            <div>
-                <div class="eyebrow">Your shopping journey</div>
-                <h2>Three Simple Steps.</h2>
-                <p>Getting your next favourite pair is easy.</p>
+            <div class="pilly-heading">
+                <div>
+                    <small>CURATED FOR YOUR STYLE</small>
+                    <h2>THE COLLECTIONS</h2>
+                </div>
+
+                <p>
+                    Two worlds of style. One destination for your next
+                    favourite pair.
+                </p>
             </div>
-        </div>
 
-        <div class="steps-grid">
-            <article class="step-card">
-                <div class="step-number">01</div>
-                <h3>Explore</h3>
-                <p>Choose your collection, browse products and select the footwear you love.</p>
-            </article>
-            <article class="step-card">
-                <div class="step-number">02</div>
-                <h3>Place Your Order</h3>
-                <p>Add your items to your shopping bag and submit your order through the website.</p>
-            </article>
-            <article class="step-card">
-                <div class="step-number">03</div>
-                <h3>Confirm & Receive</h3>
-                <p>Continue with us on WhatsApp to confirm payment and arrange delivery.</p>
-            </article>
-        </div>
-    </section>
+            <div class="pilly-collections">
 
-    <section class="container section">
-        <div class="payment-panel">
-            <div>
-                <div class="eyebrow">Convenient payment</div>
-                <h2>Pay with M-PESA.</h2>
-                <p>Use M-PESA Send Money to make your payment. Please confirm your order and payment details with us on WhatsApp.</p>
-                <div class="payment-number">0721 857 000</div>
-                <p>Recipient: PILLY'S ONLINE STORE</p>
+                <a class="pilly-collection ladies"
+                   href="{{ url_for('shop', category='Ladies') }}">
+
+                    <div class="pilly-collection-content">
+                        <span class="pilly-collection-tag">
+                            01 / THE LADIES EDIT
+                        </span>
+
+                        <h3>OWN YOUR<br>ELEGANCE.</h3>
+
+                        <p>
+                            Find the footwear that completes your look.
+                        </p>
+
+                        <span class="pilly-button">
+                            DISCOVER LADIES ↗
+                        </span>
+                    </div>
+
+                </a>
+
+                <a class="pilly-collection men"
+                   href="{{ url_for('shop', category='Men') }}">
+
+                    <div class="pilly-collection-content">
+                        <span class="pilly-collection-tag">
+                            02 / THE MEN'S EDIT
+                        </span>
+
+                        <h3>BUILT TO<br>STAND OUT.</h3>
+
+                        <p>
+                            Make every step count.
+                        </p>
+
+                        <span class="pilly-button pilly-button-outline">
+                            DISCOVER MEN ↗
+                        </span>
+                    </div>
+
+                </a>
+
             </div>
-            <a class="btn btn-primary" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Confirm on WhatsApp →</a>
+        </section>
+
+        <!-- THE PILLY'S EXPERIENCE -->
+        <section class="pilly-section">
+
+            <div class="pilly-heading">
+                <div>
+                    <small>MORE THAN JUST SHOPPING</small>
+                    <h2>THE PILLY'S EXPERIENCE</h2>
+                </div>
+
+                <p>
+                    A simple, convenient way to shop and get your order moving.
+                </p>
+            </div>
+
+            <div class="pilly-features">
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">⌕</div>
+                    <h3>EXPLORE</h3>
+                    <p>
+                        Browse the collections and choose the footwear you love.
+                    </p>
+                </article>
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">▣</div>
+                    <h3>SHOPPING BAG</h3>
+                    <p>
+                        Gather your selections and submit your order online.
+                    </p>
+                </article>
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">◈</div>
+                    <h3>PERSONAL SUPPORT</h3>
+                    <p>
+                        Get assistance and confirm your order directly with us.
+                    </p>
+                </article>
+
+                <article class="pilly-feature">
+                    <div class="pilly-feature-icon">↗</div>
+                    <h3>DELIVERY ARRANGEMENTS</h3>
+                    <p>
+                        Discuss delivery details and arrangements when confirming.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- HOW TO SHOP -->
+        <section class="pilly-section">
+
+            <div class="pilly-order-panel">
+
+                <div class="pilly-heading">
+                    <div>
+                        <small>YOUR ORDER. MADE SIMPLE.</small>
+                        <h2>THREE STEPS TO YOUR PAIR.</h2>
+                    </div>
+                </div>
+
+                <div class="pilly-order-grid">
+
+                    <article class="pilly-order-step">
+                        <span>01</span>
+                        <h3>CHOOSE YOUR PAIR</h3>
+                        <p>
+                            Explore the store and select your preferred footwear.
+                        </p>
+                    </article>
+
+                    <article class="pilly-order-step">
+                        <span>02</span>
+                        <h3>SUBMIT YOUR ORDER</h3>
+                        <p>
+                            Add your selection to the shopping bag and place your order.
+                        </p>
+                    </article>
+
+                    <article class="pilly-order-step">
+                        <span>03</span>
+                        <h3>CONFIRM WITH PILLY'S</h3>
+                        <p>
+                            Confirm payment and delivery details with our team.
+                        </p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT AND PAYMENT INFORMATION -->
+        <section class="pilly-contact">
+
+            <article class="pilly-contact-card">
+
+                <div>
+                    <small>WE'RE ONE MESSAGE AWAY</small>
+                    <h3>LET'S TALK FOOTWEAR.</h3>
+
+                    <p>
+                        Questions about a product or order?
+                        Contact our team directly.
+                    </p>
+
+                    <br>
+
+                    <a class="pilly-button"
+                       href="{{ whatsapp_url }}"
+                       target="_blank" rel="noopener">
+                        CHAT ON WHATSAPP ↗
+                    </a>
+                </div>
+
+                <div class="pilly-contact-symbol">✳</div>
+
+            </article>
+
+            <article class="pilly-contact-card payment">
+
+                <div>
+                    <small>PAYMENT INFORMATION</small>
+                    <h3>M-PESA</h3>
+
+                    <p>
+                        Send Money: <strong>0721 857 000</strong>
+                    </p>
+
+                    <p>
+                        Confirm payment with us when placing your order.
+                    </p>
+                </div>
+
+                <div class="pilly-contact-symbol">KSh</div>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <div class="footer-inner">
+
+            <div>
+                <div class="footer-brand">
+                    PILLY'S<span>.</span> ONLINE STORE
+                </div>
+
+                <p>
+                    Make your move. Make your statement.
+                </p>
+            </div>
+
+            <div class="footer-links">
+                <a href="{{ url_for('home') }}">HOME</a>
+                <a href="{{ url_for('shop', category='Ladies') }}">LADIES</a>
+                <a href="{{ url_for('shop', category='Men') }}">MEN'S WEAR</a>
+                <a href="{{ url_for('cart') }}">SHOPPING BAG</a>
+                <a href="{{ url_for('admin_login') }}">ADMIN</a>
+            </div>
+
         </div>
-    </section>
 
-    <section class="container section">
-        <div class="contact-panel">
-            <div class="eyebrow">We're here to help</div>
-            <h2>Your Next Step Starts Here.</h2>
-            <p>Have a question or need help with an order? Talk to us directly.</p>
-            <a class="btn btn-primary" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Chat With Us on WhatsApp ↗</a>
-        </div>
-    </section>
-</main>
-
-<footer>
-    <div class="container footer-inner">
-        <div>
-            <a class="brand" href="{{ url_for('home') }}">PILLY'S <span>ONLINE STORE</span></a>
-            <p style="margin-top:9px;">Make your move. Own your style.</p>
+        <div class="footer-bottom">
+            © PILLY'S ONLINE STORE. ALL RIGHTS RESERVED.
         </div>
 
-        <div class="footer-links">
-            <a href="{{ url_for('home') }}">Home</a>
-            <a href="{{ url_for('shop', category='Ladies') }}">Ladies</a>
-            <a href="{{ url_for('shop', category='Men') }}">Men's Wear</a>
-            <a href="{{ url_for('cart') }}">Shopping Bag</a>
-        </div>
+    </footer>
 
-        <p>© 2026 PILLY'S ONLINE STORE. All rights reserved.</p>
-    </div>
-</footer>
+    <!-- NAVIGATION AND THEME CONTROLS -->
+    <script>
+        (function () {
+            "use strict";
 
-<script>
-(function () {
-    const body = document.body;
-    const panel = document.getElementById('themePanel');
-    const openButton = document.getElementById('themeOpen');
-    const closeButton = document.getElementById('themeClose');
-    const choices = document.querySelectorAll('[data-theme-choice]');
-    const menuButton = document.getElementById('menuToggle');
-    const nav = document.getElementById('mainNav');
+            const menuButton = document.getElementById("menuToggle");
+            const mainNav = document.getElementById("mainNav");
 
-    function setTheme(theme) {
-        const allowed = ['original', 'aurora', 'cyber', 'arctic', 'royal', 'rose'];
-        if (!allowed.includes(theme)) theme = 'original';
+            const themeOpen = document.getElementById("themeOpen");
+            const themePanel = document.getElementById("themePanel");
+            const themeClose = document.getElementById("themeClose");
 
-        body.setAttribute('data-theme', theme);
+            const themeChoices = document.querySelectorAll("[data-theme-choice]");
 
-        try {
-            localStorage.setItem('pillys-store-theme', theme);
-        } catch (error) {}
+            const allowedThemes = [
+                "original",
+                "aurora",
+                "cyber",
+                "ice",
+                "gold",
+                "rose"
+            ];
 
-        choices.forEach(function (choice) {
-            const active = choice.dataset.themeChoice === theme;
-            choice.classList.toggle('active', active);
-            choice.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
+            const themeColors = {
+                original: "#08080d",
+                aurora: "#06110f",
+                cyber: "#100719",
+                ice: "#07111e",
+                gold: "#100e0a",
+                rose: "#160b13"
+            };
 
-        const colors = {
-            original: '#09090d',
-            aurora: '#061311',
-            cyber: '#100718',
-            arctic: '#071421',
-            royal: '#15110a',
-            rose: '#180b16'
-        };
+            function closeMobileMenu() {
+                if (!menuButton || !mainNav) return;
 
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[theme]);
-    }
+                mainNav.classList.remove("show");
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Open navigation");
+                menuButton.textContent = "☰";
+            }
 
-    let savedTheme = 'original';
+            function openMobileMenu() {
+                if (!menuButton || !mainNav) return;
 
-    try {
-        savedTheme = localStorage.getItem('pillys-store-theme') || 'original';
-    } catch (error) {}
+                mainNav.classList.add("show");
+                menuButton.setAttribute("aria-expanded", "true");
+                menuButton.setAttribute("aria-label", "Close navigation");
+                menuButton.textContent = "×";
+            }
 
-    setTheme(savedTheme);
+            if (menuButton && mainNav) {
+                menuButton.addEventListener("click", function () {
+                    const isOpen = mainNav.classList.contains("show");
 
-    openButton.addEventListener('click', function () {
-        panel.classList.toggle('open');
-    });
+                    if (isOpen) {
+                        closeMobileMenu();
+                    } else {
+                        openMobileMenu();
+                    }
+                });
 
-    closeButton.addEventListener('click', function () {
-        panel.classList.remove('open');
-    });
+                mainNav.querySelectorAll("a").forEach(function (link) {
+                    link.addEventListener("click", closeMobileMenu);
+                });
+            }
 
-    choices.forEach(function (choice) {
-        choice.addEventListener('click', function () {
-            setTheme(choice.dataset.themeChoice);
-        });
-    });
+            function applyTheme(theme, saveChoice) {
+                const selected = allowedThemes.includes(theme)
+                    ? theme
+                    : "original";
 
-    document.addEventListener('click', function (event) {
-        if (!panel.contains(event.target) && !openButton.contains(event.target)) {
-            panel.classList.remove('open');
-        }
-    });
+                document.body.dataset.theme = selected;
 
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            panel.classList.remove('open');
-        }
-    });
+                themeChoices.forEach(function (choice) {
+                    const isSelected =
+                        choice.dataset.themeChoice === selected;
 
-    menuButton.addEventListener('click', function () {
-        const isOpen = nav.classList.toggle('show');
-        menuButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        menuButton.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
-    });
+                    choice.setAttribute(
+                        "aria-pressed",
+                        String(isSelected)
+                    );
+                });
 
-    nav.querySelectorAll('a').forEach(function (link) {
-        link.addEventListener('click', function () {
-            nav.classList.remove('show');
-            menuButton.setAttribute('aria-expanded', 'false');
-            menuButton.setAttribute('aria-label', 'Open navigation');
-        });
-    });
-})();
-</script>
+                const metaTheme = document.querySelector(
+                    'meta[name="theme-color"]'
+                );
+
+                if (metaTheme) {
+                    metaTheme.setAttribute(
+                        "content",
+                        themeColors[selected]
+                    );
+                }
+
+                if (saveChoice) {
+                    try {
+                        localStorage.setItem(
+                            "pillys-store-theme",
+                            selected
+                        );
+                    } catch (error) {
+                        // Theme still works for the current page.
+                    }
+                }
+            }
+
+            function closeThemeStudio() {
+                if (!themePanel || !themeOpen) return;
+
+                themePanel.hidden = true;
+                themeOpen.setAttribute("aria-expanded", "false");
+            }
+
+            function openThemeStudio() {
+                if (!themePanel || !themeOpen) return;
+
+                closeMobileMenu();
+
+                themePanel.hidden = false;
+                themeOpen.setAttribute("aria-expanded", "true");
+            }
+
+            if (themeOpen && themePanel) {
+                themeOpen.addEventListener("click", function () {
+                    if (themePanel.hidden) {
+                        openThemeStudio();
+                    } else {
+                        closeThemeStudio();
+                    }
+                });
+            }
+
+            if (themeClose) {
+                themeClose.addEventListener(
+                    "click",
+                    closeThemeStudio
+                );
+            }
+
+            themeChoices.forEach(function (choice) {
+                choice.addEventListener("click", function () {
+                    applyTheme(
+                        choice.dataset.themeChoice,
+                        true
+                    );
+                });
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    closeMobileMenu();
+                    closeThemeStudio();
+                }
+            });
+
+            document.addEventListener("click", function (event) {
+                if (
+                    themePanel &&
+                    themeOpen &&
+                    !themePanel.hidden &&
+                    !themePanel.contains(event.target) &&
+                    !themeOpen.contains(event.target)
+                ) {
+                    closeThemeStudio();
+                }
+
+                if (
+                    mainNav &&
+                    menuButton &&
+                    mainNav.classList.contains("show") &&
+                    !mainNav.contains(event.target) &&
+                    !menuButton.contains(event.target)
+                ) {
+                    closeMobileMenu();
+                }
+            });
+
+            // Restore the same theme across store pages.
+            try {
+                const savedTheme =
+                    localStorage.getItem("pillys-store-theme") ||
+                    "original";
+
+                applyTheme(savedTheme, false);
+            } catch (error) {
+                applyTheme("original", false);
+            }
+
+        })();
+    </script>
 
 </body>
 </html>
