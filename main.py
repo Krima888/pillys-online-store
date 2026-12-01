@@ -214,21 +214,15 @@ def cart_details():
 
 
 def cart_count():
-    total = 0
-
-    for item in get_cart():
-        if isinstance(item, dict):
-            try:
-                total += max(0, int(item.get("quantity", 1)))
-            except (TypeError, ValueError):
-                pass
-
-    return total
+    return sum(
+        max(0, int(item.get("quantity", 1)))
+        for item in get_cart()
+        if isinstance(item, dict)
+    )
 
 
 # --------------------------------------------------
-# SHARED PAGE TEMPLATE
-# Theme Studio is included on ALL inner pages here.
+# SHARED INNER PAGE TEMPLATE
 # --------------------------------------------------
 
 def page(title, content):
@@ -356,142 +350,6 @@ def page(title, content):
                 gap: 20px;
             }
 
-            /* THEME STUDIO */
-
-            .theme-trigger {
-                border: 1px solid rgba(255,255,255,.25);
-                background: rgba(255,255,255,.07);
-                color: white;
-                padding: 10px 15px;
-                border-radius: 30px;
-                font: inherit;
-                font-size: 12px;
-                font-weight: 800;
-                letter-spacing: 1px;
-                cursor: pointer;
-                transition: .2s ease;
-            }
-
-            .theme-trigger:hover {
-                background: rgba(255,255,255,.16);
-                transform: translateY(-1px);
-            }
-
-            .theme-panel {
-                display: none;
-                width: min(92%, 760px);
-                margin: 15px auto 0;
-                padding: 22px;
-                background: rgba(15,15,24,.97);
-                border: 1px solid rgba(255,255,255,.16);
-                border-radius: 16px;
-                box-shadow: 0 18px 55px rgba(0,0,0,.4);
-                color: white;
-                position: relative;
-                z-index: 20;
-            }
-
-            .theme-panel.open:not([hidden]) {
-                display: block;
-                animation: themePanelIn .22s ease;
-            }
-
-            .theme-panel[hidden] {
-                display: none !important;
-            }
-
-            @keyframes themePanelIn {
-                from {
-                    opacity: 0;
-                    transform: translateY(-8px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            .theme-panel-heading {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 15px;
-                margin-bottom: 16px;
-            }
-
-            .theme-panel-heading h3 {
-                margin: 0;
-                color: white;
-                font-size: 17px;
-            }
-
-            .theme-close {
-                border: 0;
-                background: transparent;
-                color: white;
-                font-size: 25px;
-                cursor: pointer;
-                padding: 3px 8px;
-            }
-
-            .theme-options {
-                display: grid;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 12px;
-            }
-
-            .theme-option {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 8px;
-                min-height: 75px;
-                padding: 13px;
-                border: 1px solid rgba(255,255,255,.17);
-                border-radius: 11px;
-                background: rgba(255,255,255,.05);
-                color: white;
-                text-align: left;
-                cursor: pointer;
-                font: inherit;
-                transition: .2s ease;
-            }
-
-            .theme-option:hover {
-                border-color: rgba(255,255,255,.6);
-                transform: translateY(-2px);
-            }
-
-            .theme-option[aria-pressed="true"] {
-                border-color: #ff895c;
-                background: rgba(255,137,92,.13);
-                box-shadow: 0 0 0 1px #ff895c;
-            }
-
-            .theme-swatch {
-                display: flex;
-                gap: 5px;
-            }
-
-            .theme-swatch span {
-                display: block;
-                width: 15px;
-                height: 15px;
-                border-radius: 50%;
-            }
-
-            .theme-option small {
-                color: #d4d0dd;
-                font-size: 12px;
-                font-weight: 700;
-            }
-
-            .theme-panel-note {
-                margin: 15px 0 0;
-                color: #aaa7b5;
-                font-size: 12px;
-            }
-
             @media(max-width: 650px) {
                 .inner-page .two-col {
                     grid-template-columns: 1fr;
@@ -500,32 +358,15 @@ def page(title, content):
                 .inner-page table {
                     font-size: 12px;
                 }
-
-                .theme-options {
-                    grid-template-columns: repeat(2, minmax(0, 1fr));
-                }
-
-                .theme-panel {
-                    padding: 16px;
-                }
-            }
-
-            @media(max-width: 380px) {
-                .theme-options {
-                    grid-template-columns: 1fr 1fr;
-                    gap: 8px;
-                }
-
-                .theme-option {
-                    padding: 10px;
-                }
             }
         </style>
     </head>
 
     <body>
         <div class="topline">
-            PILLY'S ONLINE STORE <span>✦</span> STYLE THAT MOVES WITH YOU
+            PILLY'S ONLINE STORE
+            <span>✦</span>
+            STYLE THAT MOVES WITH YOU
         </div>
 
         <header class="site-header">
@@ -534,120 +375,21 @@ def page(title, content):
                 <span>PILLY'S <b>ONLINE STORE</b></span>
             </a>
 
-            <button
-                class="menu-toggle"
-                id="menuToggle"
-                type="button"
-                aria-label="Open navigation menu"
-                aria-expanded="false">
+            <button class="menu-toggle"
+                    onclick="document.body.classList.toggle('menu-open')"
+                    aria-label="Menu">
                 ☰
             </button>
 
-            <nav class="main-nav" id="mainNav">
+            <nav class="main-nav">
                 <a href="{{ url_for('home') }}">Home</a>
                 <a href="{{ url_for('shop') }}">Shop All</a>
                 <a href="{{ url_for('shop', category='Ladies') }}">Ladies</a>
                 <a href="{{ url_for('shop', category='Men') }}">Men</a>
                 <a href="{{ url_for('cart') }}">Shopping Bag ({{ cart_count }})</a>
                 <a href="{{ url_for('admin_login') }}">Admin</a>
-
-                <button
-                    class="theme-trigger"
-                    id="themeOpen"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="themePanel">
-                    ✦ THEMES
-                </button>
             </nav>
         </header>
-
-        <section
-            class="theme-panel"
-            id="themePanel"
-            aria-label="Choose your store theme"
-            hidden>
-
-            <div class="theme-panel-heading">
-                <h3>✦ THEME STUDIO</h3>
-                <button
-                    class="theme-close"
-                    id="themeClose"
-                    type="button"
-                    aria-label="Close theme studio">
-                    ×
-                </button>
-            </div>
-
-            <div class="theme-options">
-
-                <button class="theme-option" type="button"
-                    data-theme-choice="original" aria-pressed="false">
-                    <span class="theme-swatch">
-                        <span style="background:#09090d"></span>
-                        <span style="background:#ff895c"></span>
-                        <span style="background:#8b5cf6"></span>
-                    </span>
-                    <small>Original</small>
-                </button>
-
-                <button class="theme-option" type="button"
-                    data-theme-choice="aurora" aria-pressed="false">
-                    <span class="theme-swatch">
-                        <span style="background:#071b22"></span>
-                        <span style="background:#22d3a6"></span>
-                        <span style="background:#7c5cff"></span>
-                    </span>
-                    <small>Aurora</small>
-                </button>
-
-                <button class="theme-option" type="button"
-                    data-theme-choice="cyber" aria-pressed="false">
-                    <span class="theme-swatch">
-                        <span style="background:#10051e"></span>
-                        <span style="background:#f000ff"></span>
-                        <span style="background:#00e5ff"></span>
-                    </span>
-                    <small>Cyber</small>
-                </button>
-
-                <button class="theme-option" type="button"
-                    data-theme-choice="ice" aria-pressed="false">
-                    <span class="theme-swatch">
-                        <span style="background:#071b2b"></span>
-                        <span style="background:#55d7ff"></span>
-                        <span style="background:#d8f5ff"></span>
-                    </span>
-                    <small>Ice</small>
-                </button>
-
-                <button class="theme-option" type="button"
-                    data-theme-choice="gold" aria-pressed="false">
-                    <span class="theme-swatch">
-                        <span style="background:#1b1308"></span>
-                        <span style="background:#d6a84f"></span>
-                        <span style="background:#f7e5b1"></span>
-                    </span>
-                    <small>Gold</small>
-                </button>
-
-                <button class="theme-option" type="button"
-                    data-theme-choice="rose" aria-pressed="false">
-                    <span class="theme-swatch">
-                        <span style="background:#240c1b"></span>
-                        <span style="background:#ff70b8"></span>
-                        <span style="background:#ffc2df"></span>
-                    </span>
-                    <small>Rose</small>
-                </button>
-
-            </div>
-
-            <p class="theme-panel-note">
-                Your selected theme is saved and stays active as you move
-                between the store pages.
-            </p>
-        </section>
 
         <main class="inner-page">
             {% with messages = get_flashed_messages() %}
@@ -667,10 +409,7 @@ def page(title, content):
                     <div class="footer-brand">
                         PILLY'S <span>ONLINE STORE</span>
                     </div>
-                    <p>
-                        Good style starts with the right pair.
-                        Make every step count.
-                    </p>
+                    <p>Good style starts with the right pair. Make every step count.</p>
                 </div>
 
                 <div class="footer-column">
@@ -682,9 +421,7 @@ def page(title, content):
                 <div class="footer-column">
                     <h4>SUPPORT</h4>
                     <a href="{{ url_for('cart') }}">Shopping bag</a>
-                    <a href="{{ whatsapp_url }}" target="_blank" rel="noopener">
-                        WhatsApp
-                    </a>
+                    <a href="{{ whatsapp_url }}" target="_blank">WhatsApp</a>
                 </div>
 
                 <div class="footer-column">
@@ -699,179 +436,6 @@ def page(title, content):
                 <small>STYLE THAT MOVES WITH YOU.</small>
             </div>
         </footer>
-
-        <script>
-        (function () {
-            "use strict";
-
-            const themePanel = document.getElementById("themePanel");
-            const themeOpen = document.getElementById("themeOpen");
-            const themeClose = document.getElementById("themeClose");
-            const themeOptions = document.querySelectorAll("[data-theme-choice]");
-
-            const menuToggle = document.getElementById("menuToggle");
-            const mainNav = document.getElementById("mainNav");
-
-            const THEME_KEY = "pillys-store-theme";
-            const allowedThemes = [
-                "original",
-                "aurora",
-                "cyber",
-                "ice",
-                "gold",
-                "rose"
-            ];
-
-            function applyTheme(theme) {
-                if (!allowedThemes.includes(theme)) {
-                    theme = "original";
-                }
-
-                document.body.dataset.theme = theme;
-
-                try {
-                    localStorage.setItem(THEME_KEY, theme);
-                } catch (error) {
-                    // The page still works if browser storage is unavailable.
-                }
-
-                themeOptions.forEach(function (option) {
-                    const selected =
-                        option.dataset.themeChoice === theme;
-
-                    option.setAttribute(
-                        "aria-pressed",
-                        selected ? "true" : "false"
-                    );
-                });
-
-                const metaTheme = document.querySelector(
-                    'meta[name="theme-color"]'
-                );
-
-                if (metaTheme) {
-                    const themeColours = {
-                        original: "#09090d",
-                        aurora: "#071b22",
-                        cyber: "#10051e",
-                        ice: "#071b2b",
-                        gold: "#1b1308",
-                        rose: "#240c1b"
-                    };
-
-                    metaTheme.setAttribute(
-                        "content",
-                        themeColours[theme] || "#09090d"
-                    );
-                }
-            }
-
-            function openThemeStudio() {
-                if (!themePanel || !themeOpen) return;
-
-                closeMobileMenu();
-
-                themePanel.hidden = false;
-                themePanel.classList.add("open");
-                themeOpen.setAttribute("aria-expanded", "true");
-            }
-
-            function closeThemeStudio() {
-                if (!themePanel || !themeOpen) return;
-
-                themePanel.classList.remove("open");
-                themePanel.hidden = true;
-                themeOpen.setAttribute("aria-expanded", "false");
-            }
-
-            function closeMobileMenu() {
-                document.body.classList.remove("menu-open");
-
-                if (mainNav) {
-                    mainNav.classList.remove("show");
-                }
-
-                if (menuToggle) {
-                    menuToggle.setAttribute("aria-expanded", "false");
-                }
-            }
-
-            if (themeOpen) {
-                themeOpen.addEventListener("click", function () {
-                    if (themePanel.hidden) {
-                        openThemeStudio();
-                    } else {
-                        closeThemeStudio();
-                    }
-                });
-            }
-
-            if (themeClose) {
-                themeClose.addEventListener(
-                    "click",
-                    closeThemeStudio
-                );
-            }
-
-            themeOptions.forEach(function (option) {
-                option.addEventListener("click", function () {
-                    applyTheme(option.dataset.themeChoice);
-                });
-            });
-
-            if (menuToggle) {
-                menuToggle.addEventListener("click", function () {
-                    const isOpen =
-                        document.body.classList.toggle("menu-open");
-
-                    if (mainNav) {
-                        mainNav.classList.toggle("show", isOpen);
-                    }
-
-                    menuToggle.setAttribute(
-                        "aria-expanded",
-                        isOpen ? "true" : "false"
-                    );
-                });
-            }
-
-            if (mainNav) {
-                mainNav.querySelectorAll("a").forEach(function (link) {
-                    link.addEventListener("click", closeMobileMenu);
-                });
-            }
-
-            document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape") {
-                    closeThemeStudio();
-                    closeMobileMenu();
-                }
-            });
-
-            document.addEventListener("click", function (event) {
-                if (
-                    themePanel &&
-                    themeOpen &&
-                    !themePanel.contains(event.target) &&
-                    !themeOpen.contains(event.target) &&
-                    !themePanel.hidden
-                ) {
-                    closeThemeStudio();
-                }
-            });
-
-            let savedTheme = "original";
-
-            try {
-                savedTheme =
-                    localStorage.getItem(THEME_KEY) || "original";
-            } catch (error) {
-                savedTheme = "original";
-            }
-
-            applyTheme(savedTheme);
-        })();
-        </script>
     </body>
     </html>
     """
@@ -892,15 +456,18 @@ def page(title, content):
 @app.route("/")
 def home():
     conn = get_db()
+
     products = conn.execute(
         "SELECT * FROM products WHERE in_stock = 1 ORDER BY id DESC LIMIT 6"
     ).fetchall()
+
     conn.close()
 
     return render_template(
         "index.html",
         products=products,
-        whatsapp_url=whatsapp_link()
+        whatsapp_url=whatsapp_link(),
+        cart_count=cart_count()
     )
 
 
@@ -914,6 +481,7 @@ def shop():
     search = request.args.get("q", "").strip()
 
     conn = get_db()
+
     sql = "SELECT * FROM products WHERE in_stock = 1"
     params = []
 
@@ -926,6 +494,7 @@ def shop():
         params.extend([f"%{search}%", f"%{search}%"])
 
     sql += " ORDER BY id DESC"
+
     products = conn.execute(sql, params).fetchall()
     conn.close()
 
@@ -936,9 +505,11 @@ def shop():
         <article class="product-card">
             <a class="product-image"
                href="{url_for('product_detail', product_id=p['id'])}">
+
                 <img
                     src="{esc(p['image_url'] or 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700')}"
                     alt="{esc(p['name'])}">
+
                 <span class="product-tag">{esc(p['category'])}</span>
             </a>
 
@@ -955,6 +526,7 @@ def shop():
 
                 <div class="product-bottom">
                     <strong>{money(p['price'])}</strong>
+
                     <a class="text-link"
                        href="{url_for('product_detail', product_id=p['id'])}">
                         View ↗
@@ -974,19 +546,27 @@ def shop():
 
     content = f"""
     <p class="eyebrow">THE COLLECTION</p>
+
     <h1>{esc(category or "Shop all products")}<em>.</em></h1>
+
     <p>Discover your next favourite pair.</p>
 
-    <form method="get" action="{url_for('shop')}"
+    <form method="get"
+          action="{url_for('shop')}"
           style="max-width:550px;margin-top:25px">
-        <input name="q" placeholder="Search products..."
+
+        <input name="q"
+               placeholder="Search products..."
                value="{esc(search)}">
+
         <button class="btn btn-orange" type="submit">
             Search products
         </button>
     </form>
 
-    <div class="product-grid">{cards}</div>
+    <div class="product-grid">
+        {cards}
+    </div>
     """
 
     return page("Shop", content)
@@ -1046,8 +626,12 @@ def product_detail(product_id):
 
     inquiry_wa_url = whatsapp_link(inquiry_message)
 
+    # HTML CONTENT
+    # JavaScript is deliberately kept outside this f-string.
+
     content = f"""
     <div class="two-col product-detail-layout">
+
         <div>
             <img
                 src="{esc(image_url or 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900')}"
@@ -1056,9 +640,16 @@ def product_detail(product_id):
         </div>
 
         <div>
-            <p class="eyebrow">{esc(product['category'])} COLLECTION</p>
+            <p class="eyebrow">
+                {esc(product['category'])} COLLECTION
+            </p>
+
             <h1>{esc(product['name'])}</h1>
-            <h2 style="color:#ff895c">{money(product['price'])}</h2>
+
+            <h2 style="color:#ff895c">
+                {money(product['price'])}
+            </h2>
+
             <p>{esc(product['description'])}</p>
 
             <form method="post"
@@ -1066,14 +657,21 @@ def product_detail(product_id):
                   class="panel">
 
                 <label>Size</label>
-                <select name="size">{size_options}</select>
+                <select name="size">
+                    {size_options}
+                </select>
 
                 <label>Colour</label>
-                <select name="colour">{colour_options}</select>
+                <select name="colour">
+                    {colour_options}
+                </select>
 
                 <label>Quantity</label>
-                <input type="number" name="quantity"
-                       min="1" max="20" value="1">
+                <input type="number"
+                       name="quantity"
+                       min="1"
+                       max="20"
+                       value="1">
 
                 <button class="btn btn-orange btn-full" type="submit">
                     ADD TO SHOPPING BAG
@@ -1091,11 +689,12 @@ def product_detail(product_id):
                 </p>
 
                 <button class="btn btn-whatsapp btn-full"
-                    type="button"
-                    id="productWhatsAppShare"
-                    data-message="{esc(inquiry_message)}"
-                    data-image="{esc(image_url)}"
-                    data-fallback="{esc(inquiry_wa_url)}">
+                        type="button"
+                        id="productWhatsAppShare"
+                        data-message="{esc(inquiry_message)}"
+                        data-image="{esc(image_url)}"
+                        data-fallback="{esc(inquiry_wa_url)}">
+
                     INQUIRE ABOUT THIS PRODUCT ON WHATSAPP
                 </button>
 
@@ -1107,10 +706,19 @@ def product_detail(product_id):
             </div>
         </div>
     </div>
+    """
 
+    # JAVASCRIPT CONTENT
+    # This is a normal string, NOT an f-string.
+    # JavaScript braces therefore cannot cause Python syntax errors.
+
+    product_script = """
     <script>
     (function () {
+        "use strict";
+
         const button = document.getElementById("productWhatsAppShare");
+
         if (!button) return;
 
         button.addEventListener("click", async function () {
@@ -1124,13 +732,16 @@ def product_detail(product_id):
 
             try {
                 if (navigator.share && imageUrl && navigator.canShare) {
-                    const response = await fetch(imageUrl, {mode: "cors"});
+                    const response = await fetch(imageUrl, {
+                        mode: "cors"
+                    });
 
                     if (!response.ok) {
                         throw new Error("Image could not be fetched");
                     }
 
                     const blob = await response.blob();
+
                     const extension = (
                         blob.type.split("/")[1] || "jpg"
                     ).replace("jpeg", "jpg");
@@ -1159,7 +770,11 @@ def product_detail(product_id):
                         text: message
                     });
                 } else {
-                    window.open(fallbackUrl, "_blank", "noopener");
+                    window.open(
+                        fallbackUrl,
+                        "_blank",
+                        "noopener"
+                    );
                 }
 
             } catch (error) {
@@ -1167,7 +782,11 @@ def product_detail(product_id):
                     return;
                 }
 
-                window.open(fallbackUrl, "_blank", "noopener");
+                window.open(
+                    fallbackUrl,
+                    "_blank",
+                    "noopener"
+                );
 
             } finally {
                 button.disabled = false;
@@ -1178,7 +797,7 @@ def product_detail(product_id):
     </script>
     """
 
-    return page(product["name"], content)
+    return page(product["name"], content + product_script)
 
 
 # --------------------------------------------------
@@ -1229,8 +848,8 @@ def add_to_cart(product_id):
         })
 
     session["cart"] = cart
-    flash("Product added to your shopping bag.")
 
+    flash("Product added to your shopping bag.")
     return redirect(url_for("cart"))
 
 
@@ -1245,7 +864,8 @@ def cart():
         rows += f"""
         <tr>
             <td>
-                {esc(p['name'])}<br>
+                {esc(p['name'])}
+                <br>
                 <span class="muted">
                     Size: {esc(item['size'])} |
                     Colour: {esc(item['colour'])}
@@ -1253,15 +873,21 @@ def cart():
             </td>
 
             <td>{item['quantity']}</td>
+
             <td>{money(item['subtotal'])}</td>
 
             <td>
                 <form method="post"
                       action="{url_for('remove_from_cart', product_id=p['id'])}">
-                    <input type="hidden" name="size"
+
+                    <input type="hidden"
+                           name="size"
                            value="{esc(item['size'])}">
-                    <input type="hidden" name="colour"
+
+                    <input type="hidden"
+                           name="colour"
                            value="{esc(item['colour'])}">
+
                     <button class="btn btn-dark" type="submit">
                         Remove
                     </button>
@@ -1271,22 +897,17 @@ def cart():
         """
 
     if not rows:
-        rows = """
-        <tr>
-            <td colspan="4">Your shopping bag is empty.</td>
-        </tr>
-        """
+        rows = '<tr><td colspan="4">Your shopping bag is empty.</td></tr>'
 
     checkout_button = (
-        f'<a class="btn btn-orange" href="{url_for("checkout")}">'
-        'PROCEED TO CHECKOUT</a>'
+        f'<a class="btn btn-orange" href="{url_for("checkout")}">PROCEED TO CHECKOUT</a>'
         if items else
-        f'<a class="btn btn-orange" href="{url_for("shop")}">'
-        'EXPLORE PRODUCTS</a>'
+        f'<a class="btn btn-orange" href="{url_for("shop")}">EXPLORE PRODUCTS</a>'
     )
 
     content = f"""
     <p class="eyebrow">YOUR SELECTION</p>
+
     <h1>Shopping bag<em>.</em></h1>
 
     <div class="panel">
@@ -1299,10 +920,14 @@ def cart():
                     <th></th>
                 </tr>
             </thead>
-            <tbody>{rows}</tbody>
+
+            <tbody>
+                {rows}
+            </tbody>
         </table>
 
         <h2>Total: {money(total)}</h2>
+
         {checkout_button}
     </div>
     """
@@ -1325,8 +950,8 @@ def remove_from_cart(product_id):
     ]
 
     session["cart"] = cart
-    flash("Product removed from your shopping bag.")
 
+    flash("Product removed from your shopping bag.")
     return redirect(url_for("cart"))
 
 
@@ -1386,8 +1011,7 @@ def checkout():
                 f"Unit price: {money(p['price'])} | "
                 f"Subtotal: {money(item['subtotal'])}\n"
                 f"Product page: {product_url}\n"
-                f"Product photo: "
-                f"{image_url if image_url else 'No image link available'}"
+                f"Product photo: {image_url if image_url else 'No image link available'}"
             )
 
         conn = get_db()
@@ -1414,7 +1038,7 @@ def checkout():
         products_text = "\n\n".join(message_lines)
 
         message = (
-            "NEW CUSTOMER ORDER - PILLY'S ONLINE STORE\n"
+            f"NEW CUSTOMER ORDER - PILLY'S ONLINE STORE\n"
             f"Order number: #{order_id}\n"
             f"Customer name: {name}\n"
             f"Customer phone: {phone}\n"
@@ -1429,11 +1053,14 @@ def checkout():
 
     content = f"""
     <p class="eyebrow">ALMOST THERE</p>
+
     <h1>Complete your order<em>.</em></h1>
 
     <div class="panel">
         <h2>Order summary</h2>
+
         <p>{len(items)} product line(s)</p>
+
         <h2>{money(total)}</h2>
 
         <p class="muted">
@@ -1450,15 +1077,20 @@ def checkout():
 
     <form method="post" class="panel">
         <label>Full name</label>
-        <input name="name" required maxlength="100"
+        <input name="name"
+               required
+               maxlength="100"
                placeholder="Your full name">
 
         <label>Phone number</label>
-        <input name="phone" required maxlength="30"
+        <input name="phone"
+               required
+               maxlength="30"
                placeholder="07XXXXXXXX">
 
         <label>Delivery location / address</label>
-        <textarea name="address" rows="3"
+        <textarea name="address"
+                  rows="3"
                   placeholder="Where should we deliver?"></textarea>
 
         <button class="btn btn-orange btn-full" type="submit">
@@ -1521,20 +1153,27 @@ def admin_login():
     content = f"""
     <div style="max-width:480px;margin:auto">
         <p class="eyebrow">RESTRICTED ACCESS</p>
+
         <h1>Administrator login<em>.</em></h1>
 
         <div class="panel">
             <p class="notice">Administrator access only.</p>
+
             <p class="danger">{esc(error)}</p>
 
             <form method="post">
                 <label>Username</label>
-                <input name="username" required
+
+                <input name="username"
+                       required
                        autocomplete="username">
 
                 <label>Password</label>
-                <input type="password" name="password"
-                       required autocomplete="current-password">
+
+                <input type="password"
+                       name="password"
+                       required
+                       autocomplete="current-password">
 
                 <button class="btn btn-orange btn-full" type="submit">
                     SIGN IN
@@ -1572,10 +1211,16 @@ def admin_dashboard():
         product_rows += f"""
         <tr>
             <td>{p['id']}</td>
+
             <td>{esc(p['name'])}</td>
+
             <td>{esc(p['category'])}</td>
+
             <td>{money(p['price'])}</td>
-            <td>{"In stock" if p['in_stock'] else "Out of stock"}</td>
+
+            <td>
+                {"In stock" if p['in_stock'] else "Out of stock"}
+            </td>
 
             <td>
                 <a class="btn btn-dark"
@@ -1586,6 +1231,7 @@ def admin_dashboard():
                 <form method="post"
                       action="{url_for('toggle_stock', product_id=p['id'])}"
                       style="display:inline">
+
                     <button class="btn btn-dark" type="submit">
                         Toggle stock
                     </button>
@@ -1595,6 +1241,7 @@ def admin_dashboard():
                       action="{url_for('delete_product', product_id=p['id'])}"
                       style="display:inline"
                       onsubmit="return confirm('Delete this product?')">
+
                     <button class="btn danger" type="submit">
                         Delete
                     </button>
@@ -1616,16 +1263,21 @@ def admin_dashboard():
         order_rows += f"""
         <tr>
             <td>#{order['id']}</td>
+
             <td>
-                {esc(order['customer_name'])}<br>
+                {esc(order['customer_name'])}
+                <br>
                 {esc(order['phone'])}
             </td>
+
             <td>{money(order['total'])}</td>
+
             <td>{esc(order['status'])}</td>
 
             <td>
                 <form method="post"
                       action="{url_for('update_order_status', order_id=order['id'])}">
+
                     <select name="status">
                         {''.join(
                             f'<option {"selected" if order["status"] == s else ""}>{s}</option>'
@@ -1650,6 +1302,7 @@ def admin_dashboard():
 
     content = f"""
     <p class="eyebrow">STORE CONTROL CENTRE</p>
+
     <h1>Admin dashboard<em>.</em></h1>
 
     <div class="admin-actions">
@@ -1677,7 +1330,10 @@ def admin_dashboard():
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>{product_rows}</tbody>
+
+                <tbody>
+                    {product_rows}
+                </tbody>
             </table>
         </div>
     </div>
@@ -1696,7 +1352,10 @@ def admin_dashboard():
                         <th>Manage</th>
                     </tr>
                 </thead>
-                <tbody>{order_rows}</tbody>
+
+                <tbody>
+                    {order_rows}
+                </tbody>
             </table>
         </div>
     </div>
@@ -1735,7 +1394,9 @@ def add_product():
             error = "Enter a product name, valid price and category."
 
         else:
-            uploaded = upload_product_image(request.files.get("image"))
+            uploaded = upload_product_image(
+                request.files.get("image")
+            )
 
             if uploaded:
                 image_url = uploaded
@@ -1744,8 +1405,7 @@ def add_product():
 
             conn.execute("""
                 INSERT INTO products
-                (name, description, price, category, sizes, colours,
-                 image_url, in_stock)
+                (name, description, price, category, sizes, colours, image_url, in_stock)
                 VALUES (?, ?, ?, ?, ?, ?, ?, 1)
             """, (
                 name,
@@ -1761,14 +1421,20 @@ def add_product():
             conn.close()
 
             flash("Product added successfully.")
+
             return redirect(url_for("admin_dashboard"))
 
     content = f"""
     <p class="eyebrow">STORE INVENTORY</p>
+
     <h1>Add product<em>.</em></h1>
+
     <p class="danger">{esc(error)}</p>
 
-    <form method="post" enctype="multipart/form-data" class="panel">
+    <form method="post"
+          enctype="multipart/form-data"
+          class="panel">
+
         <label>Product name</label>
         <input name="name" required>
 
@@ -1778,8 +1444,11 @@ def add_product():
         <div class="two-col">
             <div>
                 <label>Price (KSh)</label>
-                <input type="number" name="price"
-                       min="1" step="1" required>
+                <input type="number"
+                       name="price"
+                       min="1"
+                       step="1"
+                       required>
             </div>
 
             <div>
@@ -1803,6 +1472,7 @@ def add_product():
         <label>
             Or upload a product photo (Cloudinary must be configured)
         </label>
+
         <input type="file" name="image" accept="image/*">
 
         <button class="btn btn-orange" type="submit">
@@ -1853,10 +1523,13 @@ def edit_product(product_id):
             error = "Please enter valid product details."
 
         else:
-            uploaded = upload_product_image(request.files.get("image"))
+            uploaded = upload_product_image(
+                request.files.get("image")
+            )
 
             if uploaded:
                 image_url = uploaded
+
             elif not image_url:
                 image_url = product["image_url"]
 
@@ -1864,13 +1537,13 @@ def edit_product(product_id):
 
             conn.execute("""
                 UPDATE products SET
-                    name=?,
-                    description=?,
-                    price=?,
-                    category=?,
-                    sizes=?,
-                    colours=?,
-                    image_url=?
+                name=?,
+                description=?,
+                price=?,
+                category=?,
+                sizes=?,
+                colours=?,
+                image_url=?
                 WHERE id=?
             """, (
                 name,
@@ -1887,16 +1560,24 @@ def edit_product(product_id):
             conn.close()
 
             flash("Product updated.")
+
             return redirect(url_for("admin_dashboard"))
 
     content = f"""
     <p class="eyebrow">STORE INVENTORY</p>
+
     <h1>Edit product<em>.</em></h1>
+
     <p class="danger">{esc(error)}</p>
 
-    <form method="post" enctype="multipart/form-data" class="panel">
+    <form method="post"
+          enctype="multipart/form-data"
+          class="panel">
+
         <label>Product name</label>
-        <input name="name" value="{esc(product['name'])}" required>
+        <input name="name"
+               value="{esc(product['name'])}"
+               required>
 
         <label>Description</label>
         <textarea name="description" rows="4">{esc(product['description'])}</textarea>
@@ -1904,8 +1585,12 @@ def edit_product(product_id):
         <div class="two-col">
             <div>
                 <label>Price (KSh)</label>
-                <input type="number" name="price" min="1" step="1"
-                       value="{product['price']}" required>
+                <input type="number"
+                       name="price"
+                       min="1"
+                       step="1"
+                       value="{product['price']}"
+                       required>
             </div>
 
             <div>
@@ -1964,6 +1649,7 @@ def toggle_stock(product_id):
     conn.close()
 
     flash("Product stock status updated.")
+
     return redirect(url_for("admin_dashboard"))
 
 
@@ -1981,6 +1667,7 @@ def delete_product(product_id):
     conn.close()
 
     flash("Product deleted.")
+
     return redirect(url_for("admin_dashboard"))
 
 
@@ -2014,6 +1701,7 @@ def update_order_status(order_id):
     conn.close()
 
     flash("Order status updated.")
+
     return redirect(url_for("admin_dashboard"))
 
 
@@ -2034,6 +1722,10 @@ def health():
         "store": "PILLY'S ONLINE STORE"
     }, 200
 
+
+# --------------------------------------------------
+# RUN APPLICATION
+# --------------------------------------------------
 
 if __name__ == "__main__":
     app.run(
